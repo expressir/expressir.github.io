@@ -1,4 +1,5 @@
 id: expressir
+siteId: expressir-org
 name: Expressir
 base: https://www.expressir.org
 contentDir: src/pages/blog

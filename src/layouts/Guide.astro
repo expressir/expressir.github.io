@@ -24,7 +24,7 @@ const guides = [
   { slug: "part21", title: "Part 21 populations" },
 ];
 const hrefFor = (guide: { slug: string }) =>
-  guide.slug ? `/guide/${guide.slug}` : "/guide";
+  guide.slug ? `/guide/${guide.slug}/` : "/guide/";
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const route = path.startsWith("/guide") ? path : "/guide";
@@ -82,7 +82,7 @@ const pageTitle =
       </nav>
       <div class="sidebar-card">
         <p class="sidebar-card-title">In the browser</p>
-        <a class="sidebar-card-link" href="/playground">
+        <a class="sidebar-card-link" href="/playground/">
           Open the playground
           <Icon name="arrow-right" size={14} />
         </a>
@@ -91,7 +91,7 @@ const pageTitle =
 
     <div class="guide-main">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a href="/guide">Guide</a>
+        <a href="/guide/">Guide</a>
         <span class="crumb-sep" aria-hidden="true">/</span>
         <span aria-current="page">{current.title}</span>
       </nav>

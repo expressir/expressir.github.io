@@ -6,11 +6,12 @@ import lastUpdated from "../../data/last-updated.json";
 const modules = import.meta.glob<{ frontmatter: Record<string, any> }>("./*.md", { eager: true });
 const posts = Object.entries(modules)
   .map(([path, mod]) => {
-    const url = `/blog/${path.replace(/^\.\//, "").replace(/\.md$/, "")}`;
+    const route = `/blog/${path.replace(/^\.\//, "").replace(/\.md$/, "")}`;
+    const url = `${route}/`;
     return {
       url,
       frontmatter: mod.frontmatter,
-      lastUpdated: lastUpdated[url],
+      lastUpdated: lastUpdated[route],
     };
   })
   .filter((p) => p.frontmatter.title && p.frontmatter.date)

@@ -17,7 +17,7 @@ const children = [
 ];
 const branches = children.map((child) => `M200 130 L${child.x} 202`);
 ---
-<Base title="Page not found — Expressir" description="The page you are looking for could not be found.">
+<Base title="Page not found — Expressir" description="The page you are looking for could not be found." noindex>
   <section class="notfound">
     <div class="wrap notfound-inner">
       <div class="notfound-copy">
@@ -25,13 +25,13 @@ const branches = children.map((child) => `M200 130 L${child.x} 202`);
         <h1 class="page-title">Page not found</h1>
         <p class="page-lede">
           The page you are looking for has moved or no longer exists. Try the
-          <a href="/guide/getting-started">guide</a> or the
-          <a href="/playground">playground</a>.
+          <a href="/guide/getting-started/">guide</a> or the
+          <a href="/playground/">playground</a>.
         </p>
         <div class="hero-actions">
           <a href="/" class="btn btn-primary">Home</a>
-          <a href="/guide/getting-started" class="btn btn-secondary">Read the guide</a>
-          <a href="/blog" class="btn btn-ghost">Browse the blog</a>
+          <a href="/guide/getting-started/" class="btn btn-secondary">Read the guide</a>
+          <a href="/blog/" class="btn btn-ghost">Browse the blog</a>
         </div>
       </div>
 
