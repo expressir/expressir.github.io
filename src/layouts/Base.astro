@@ -7,14 +7,18 @@ interface Props {
   title: string;
   description?: string;
   type?: string;
+  /** Error pages carry no canonical and stay out of the index. */
+  noindex?: boolean;
 }
 const {
   title,
   description = "Expressir — one EXPRESS engine, every language. EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations: parse, attach remarks, format, and check from a single Rust core shipped for Ruby, Python, TypeScript/wasm, C, and Rust.",
   type = "website",
+  noindex = false,
 } = Astro.props;
-const canonicalPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const canonicalURL = new URL(canonicalPath, Astro.site ?? "https://www.expressir.org").href;
+// Keep the trailing slash: the site serves directory URLs (`/about/`), and the
+// slash-less form 301s to it — a canonical must be the final URL.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://www.expressir.org").href;
 const ogImageURL = new URL("/og-image.png", Astro.site ?? "https://www.expressir.org").href;
 const structuredData = JSON.stringify({
   "@context": "https://schema.org",
@@ -31,12 +35,12 @@ const structuredData = JSON.stringify({
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonicalURL} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
   <meta property="og:site_name" content="Expressir" />
   <meta property="og:type" content={type} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonicalURL} />
+  {!noindex && <meta property="og:url" content={canonicalURL} />}
   <meta property="og:image" content={ogImageURL} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -48,6 +52,7 @@ const structuredData = JSON.stringify({
   <meta name="twitter:image:alt" content="Expressir — One EXPRESS engine, every language." />
   <script type="application/ld+json" set:html={structuredData} />
   <link rel="alternate" type="application/newsml+xml" href="/news-data/newsml.xml" title="Expressir NewsML-G2 feed" />
+  <link rel="alternate" type="application/rss+xml" title="Expressir" href={new URL("/rss.xml", Astro.site ?? "https://www.expressir.org").href} />
   <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
@@ -95,11 +100,11 @@ const structuredData = JSON.stringify({
 
       <nav class="footer-col" aria-label="Explore">
         <p class="footer-title">Explore</p>
-        <a href="/guide/getting-started">Getting started</a>
-        <a href="/guide">Guide</a>
-        <a href="/playground">Playground</a>
-        <a href="/blog">Blog</a>
-        <a href="/about">About</a>
+        <a href="/guide/getting-started/">Getting started</a>
+        <a href="/guide/">Guide</a>
+        <a href="/playground/">Playground</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
       </nav>
 
       <nav class="footer-col" aria-label="Ecosystem">
@@ -113,8 +118,8 @@ const structuredData = JSON.stringify({
 
       <div class="footer-col">
         <p class="footer-title">Legal</p>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
         <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">Content licensed under CC BY 4.0</a>
       </div>
     </div>

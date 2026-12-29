@@ -4,10 +4,18 @@ import tailwindcss from "@tailwindcss/vite";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 
+// The announcement post "Expressir moves to its own organization and website"
+// was folded into the "Introducing Expressir" launch post. Its URL stays live
+// as a redirect to the launch post instead of 404ing.
+const postRedirects = {
+  "/blog/2026-12-29-expressir-org-and-website": "/blog/2026-12-29-introducing-expressir/",
+};
+
 export default defineConfig({
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
   site: "https://www.expressir.org",
+  redirects: postRedirects,
   markdown: {
     shikiConfig: {
       themes: {
