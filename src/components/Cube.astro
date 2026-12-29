@@ -1,0 +1,26 @@
+---
+// A single isometric cube from the Expressir mark, tinted per runtime.
+// The geometry mirrors the logo: top rhombus, two front faces, hairline
+// strokes.
+interface Props {
+  color?: string;
+  size?: number;
+  class?: string;
+}
+const { color = "#66c4ab", size = 28, class: className } = Astro.props;
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 100 100"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+  class:list={["cube-mark", className]}
+>
+  <g stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="50,11 80,26 50,41 20,26" fill={color} />
+    <polygon points="20,26 50,41 50,81 20,66" class="cube-face-a" />
+    <polygon points="50,41 80,26 80,66 50,81" class="cube-face-b" />
+  </g>
+</svg>

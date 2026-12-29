@@ -1,10 +1,20 @@
 ---
-// Adds a "Copy" button to every Shiki code block rendered inside an article.
+// Adds a language label and a "Copy" button to every Shiki code block
+// rendered inside an article.
 ---
 <script is:inline>
   (() => {
     const blocks = document.querySelectorAll('article .astro-code');
     blocks.forEach((block) => {
+      const language = block.getAttribute('data-language');
+      if (language && !block.querySelector(':scope > .code-lang')) {
+        const label = document.createElement('span');
+        label.className = 'code-lang';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = language;
+        block.appendChild(label);
+      }
+
       if (block.querySelector(':scope > .copy-button')) return;
 
       const button = document.createElement('button');

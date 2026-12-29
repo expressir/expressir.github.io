@@ -7,8 +7,6 @@ authors:
 date: 2026-12-29
 ---
 
-# Expressir moves to its own organization and website
-
 Expressir now lives in its own GitHub organization — [github.com/expressir](https://github.com/expressir)
 — with its own website at [www.expressir.org](https://www.expressir.org), built on the
 same Astro stack as [lutaml.org](https://www.lutaml.org).

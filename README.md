@@ -37,6 +37,12 @@ The mark is an expression tree of cubes: a teal root cube branching to four
 tinted cubes (blue, coral, light teal, light blue) for the runtimes — the same
 isometric wireframe language as the LutaML identity.
 
+## Fonts
+
+The site self-hosts its three typefaces in `public/fonts/` under the SIL Open
+Font License (license texts alongside the files): Bricolage Grotesque
+(display), Newsreader (reading text), and IBM Plex Mono (code and labels).
+
 ## Sub-sites
 
 The Expressir guides live under `/guide/`. The Rust core and the runtimes have

@@ -1,6 +1,7 @@
 ---
 layout: ../layouts/Markdown.astro
 title: Terms of Service
+eyebrow: Legal
 ---
 
 # Terms of Service

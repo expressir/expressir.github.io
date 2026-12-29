@@ -2,6 +2,8 @@
 import { softwareNavItems } from "../data/projects";
 import Search from "./Search.astro";
 import ThemeToggle from "./ThemeToggle.astro";
+import Icon from "./Icon.astro";
+import Cube from "./Cube.astro";
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isGuide = path === "/guide" || path.startsWith("/guide/");
@@ -12,10 +14,10 @@ const blogActive = path === "/blog" || path.startsWith("/blog/");
 const aboutActive = path === "/about";
 ---
 <header class="site-header">
-  <nav class="site-nav" aria-label="Main navigation">
-    <a href="/" class="flex shrink-0 items-center gap-2 text-lg font-bold" aria-label="Expressir home">
-      <img src="/expressir-logo_logo-full-light.svg" alt="Expressir" class="h-6 light-only" />
-      <img src="/expressir-logo_logo-full-dark.svg" alt="Expressir" class="h-6 dark-only" />
+  <nav class="site-nav wrap" aria-label="Main navigation">
+    <a href="/" class="brand" aria-label="Expressir home">
+      <img src="/expressir-logo_logo-full-light.svg" alt="" class="light-only" width="110" height="38" />
+      <img src="/expressir-logo_logo-full-dark.svg" alt="" class="dark-only" width="110" height="38" />
     </a>
 
     <button
@@ -26,51 +28,63 @@ const aboutActive = path === "/about";
       aria-controls="site-menu"
       aria-expanded="false"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18" />
-      </svg>
+      <Icon name="menu" size={20} class="menu-icon-open" />
+      <Icon name="close" size={20} class="menu-icon-close" />
     </button>
 
     <div id="site-menu" class="site-menu">
-      <a href="/guide/getting-started" class:list={["nav-link", { active: introActive }]} aria-current={introActive ? "page" : undefined}>Getting started</a>
+      <div class="nav-links">
+        <a href="/guide/getting-started" class:list={["nav-link", { active: introActive }]} aria-current={introActive ? "page" : undefined}>Getting started</a>
 
-      <div id="software-dropdown" class="nav-dropdown">
-        <button
-          id="software-toggle"
-          type="button"
-          class="nav-dropdown-toggle"
-          aria-haspopup="true"
-          aria-expanded="false"
-          aria-controls="software-menu"
-        >
-          Software
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
-        <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software">
-          {softwareNavItems.map((item) => (
-            <a
-              href={item.link}
-              class="dropdown-item"
-              role="menuitem"
-              target="_blank"
-              rel="noopener"
-            >
-              {item.text}
-            </a>
-          ))}
+        <div id="software-dropdown" class="nav-dropdown">
+          <button
+            id="software-toggle"
+            type="button"
+            class="nav-dropdown-toggle"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="software-menu"
+          >
+            Software
+            <Icon name="chevron-down" size={13} />
+          </button>
+          <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software">
+            {softwareNavItems.map((item) => (
+              <a
+                href={item.link}
+                class="dropdown-item"
+                role="menuitem"
+                target="_blank"
+                rel="noopener"
+              >
+                <Cube color={item.cube} size={16} />
+                <span class="dropdown-name">{item.text}</span>
+                <span class="dropdown-meta">{item.runtime}</span>
+              </a>
+            ))}
+          </div>
         </div>
+
+        <a href="/guide" class:list={["nav-link", { active: docsActive }]} aria-current={docsActive ? "page" : undefined}>Guide</a>
+        <a href="/playground" class:list={["nav-link", { active: playgroundActive }]} aria-current={playgroundActive ? "page" : undefined}>Playground</a>
+        <a href="/blog" class:list={["nav-link", { active: blogActive }]} aria-current={blogActive ? "page" : undefined}>Blog</a>
+        <a href="/about" class:list={["nav-link", { active: aboutActive }]} aria-current={aboutActive ? "page" : undefined}>About</a>
       </div>
 
-      <a href="/guide" class:list={["nav-link", { active: docsActive }]} aria-current={docsActive ? "page" : undefined}>Guide</a>
-      <a href="/playground" class:list={["nav-link", { active: playgroundActive }]} aria-current={playgroundActive ? "page" : undefined}>Playground</a>
-      <a href="/blog" class:list={["nav-link", { active: blogActive }]} aria-current={blogActive ? "page" : undefined}>Blog</a>
-      <a href="/about" class:list={["nav-link", { active: aboutActive }]} aria-current={aboutActive ? "page" : undefined}>About</a>
-      <a href="https://github.com/expressir" class="nav-link" target="_blank" rel="noopener">GitHub</a>
-
-      <Search />
-      <ThemeToggle />
+      <div class="nav-tools">
+        <Search />
+        <ThemeToggle />
+        <a
+          href="https://github.com/expressir"
+          class="icon-button"
+          target="_blank"
+          rel="noopener"
+          aria-label="Expressir on GitHub"
+          title="GitHub"
+        >
+          <Icon name="github" size={17} />
+        </a>
+      </div>
     </div>
   </nav>
 </header>
@@ -88,13 +102,24 @@ const aboutActive = path === "/about";
       menuToggle.setAttribute('aria-expanded', 'false');
     };
 
+    const closeDropdown = (returnFocus = false) => {
+      if (!dropdown.classList.contains('open')) return;
+      dropdown.classList.remove('open');
+      dropdownToggle.setAttribute('aria-expanded', 'false');
+      if (returnFocus) dropdownToggle.focus();
+    };
+
     menuToggle.addEventListener('click', () => {
       const open = menu.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', String(open));
+      if (!open) closeDropdown();
     });
 
     menu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
+      link.addEventListener('click', () => {
+        closeDropdown();
+        closeMenu();
+      });
     });
 
     // The search button lives inside the mobile menu; close the menu when
@@ -149,14 +174,14 @@ const aboutActive = path === "/about";
     });
 
     document.addEventListener('click', (event) => {
-      if (!dropdown.contains(event.target)) setDropdown(false);
+      if (!dropdown.contains(event.target)) closeDropdown();
     });
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       const menuWasOpen = menu.classList.contains('open');
       const dropdownWasOpen = dropdown.classList.contains('open');
-      setDropdown(false);
+      closeDropdown();
       closeMenu();
       if (dropdownWasOpen) {
         dropdownToggle.focus();

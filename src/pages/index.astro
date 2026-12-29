@@ -1,134 +1,243 @@
 ---
 import Base from "../layouts/Base.astro";
+import EngineTree from "../components/EngineTree.astro";
+import Cube from "../components/Cube.astro";
+import Icon from "../components/Icon.astro";
 import { premierProjects, extendedProjects, features } from "../data/projects";
+
+const installs = [
+  { lang: "Ruby", cube: "#e48d67", command: "gem install expressir" },
+  { lang: "Python", cube: "#bcd6f0", command: "pip install expressir" },
+  { lang: "TypeScript", cube: "#5b9cd4", command: "npm install @expressir/expressir" },
+  { lang: "Rust", cube: "#66c4ab", command: "cargo add expressir" },
+];
 ---
 <Base title="Expressir — One EXPRESS engine, every language">
-  <section class="home-hero">
-    <img
-      src="/expressir-logo_logo-full-light.svg"
-      alt="Expressir"
-      class="home-hero-logo light-only"
-    />
-    <img
-      src="/expressir-logo_logo-full-dark.svg"
-      alt="Expressir"
-      class="home-hero-logo dark-only"
-    />
-    <h1>One EXPRESS engine, every language</h1>
-    <p>
-      Expressir parses EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations, attaches
-      remarks, formats, and checks — from a single Rust core shipped as a Ruby gem, a Python
-      package, TypeScript/wasm, a stable C ABI, and a Rust crate.
-    </p>
-    <div class="home-hero-actions">
-      <a href="/guide/getting-started" class="btn btn-brand">Get Started</a>
-      <a href="/playground" class="btn btn-alt">Try the playground</a>
-      <a href="https://github.com/expressir" class="btn btn-alt">View on GitHub</a>
+  <section class="hero">
+    <svg class="hero-lattice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="iso-lattice" width="64" height="32" patternUnits="userSpaceOnUse">
+          <path d="M0 0V32M0 0L64 32M0 32L64 0" fill="none" stroke="currentColor" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#iso-lattice)" />
+    </svg>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>ISO 10303-11 · ISO 10303-21</p>
+        <h1 class="hero-title">
+          One EXPRESS engine,<br />
+          {" "}<em class="hero-title-accent">every language.</em>
+        </h1>
+        <p class="hero-lede">
+          Expressir parses EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations, attaches
+          remarks, formats, and checks — from a single Rust core shipped as a Ruby gem, a Python
+          package, TypeScript/wasm, a stable C ABI, and a Rust crate.
+        </p>
+        <div class="hero-actions">
+          <a href="/guide/getting-started" class="btn btn-primary">
+            Get Started
+            <Icon name="arrow-right" size={16} class="arrow" />
+          </a>
+          <a href="/playground" class="btn btn-secondary">Try the playground</a>
+          <a href="https://github.com/expressir" class="btn btn-ghost" target="_blank" rel="noopener">
+            <Icon name="github" size={16} />
+            View on GitHub
+          </a>
+        </div>
+        <p class="hero-note">
+          Expressir now lives in its own GitHub organization, <a href="https://github.com/expressir">expressir</a>.
+          See the <a href="/blog/2026-12-29-expressir-org-and-website">announcement</a>.
+        </p>
+      </div>
+
+      <div class="hero-art">
+        <EngineTree />
+      </div>
     </div>
-    <p class="home-announcement">
-      Expressir now lives in its own GitHub organization, <a href="https://github.com/expressir">expressir</a>.
-      See the <a href="/blog/2026-12-29-expressir-org-and-website">announcement</a>.
-    </p>
   </section>
 
-  <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">✦</span>
-      What's New
-    </h2>
-    <p class="section-description">
-      Releases, engineering milestones, and announcements from the Expressir ecosystem.
-    </p>
-    <div class="projects-grid">
-      <div class="project-card featured">
+  <section class="section wrap" aria-labelledby="news-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>News</p>
+      <h2 id="news-title" class="section-title">What's New</h2>
+      <p class="section-desc">Releases, engineering milestones, and announcements from the Expressir ecosystem.</p>
+    </header>
+
+    <div class="news-grid">
+      <article class="news-lead">
+        <Cube color="#66c4ab" size={176} class="news-lead-mark" />
+        <p class="news-meta">
+          <span class="tag tag-teal">Announcement</span>
+          <time datetime="2026-12-29">December 29, 2026</time>
+        </p>
         <h3>Expressir moves to its own organization</h3>
-        <p>The expressir GitHub organization, the expressir.org website, and the current releases across every runtime.</p>
-        <div class="links">
-          <a href="/blog/2026-12-29-expressir-org-and-website" class="primary">Read the announcement</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>The architecture port train</h3>
-        <p>Part 21 ships as a compiled PARG artifact, the stable C ABI lands, and the Python and TypeScript/wasm runtimes open over it.</p>
-        <div class="links">
-          <a href="/blog/2026-11-11-architecture-port-train" class="primary">Read the post</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>Try the playground</h3>
-        <p>The expressir-rs engine compiled to wasm, running in your browser — paste an EXPRESS schema or an ISO 10303-21 population.</p>
-        <div class="links">
-          <a href="/playground" class="primary">Open the playground</a>
-        </div>
-      </div>
-      <div class="project-card featured">
-        <h3>Getting started</h3>
-        <p>Install and run Expressir from Ruby, Python, TypeScript/wasm, Rust, or the C ABI.</p>
-        <div class="links">
-          <a href="/guide/getting-started" class="primary">Read the guide</a>
-        </div>
+        <p class="news-lead-desc">
+          The expressir GitHub organization, the expressir.org website, and the current releases
+          across every runtime.
+        </p>
+        <ul class="news-lead-packages" aria-label="Packages across every runtime">
+          <li><Cube color="#e48d67" size={15} /><span class="nlp-label">Ruby gem</span><code>expressir</code></li>
+          <li><Cube color="#bcd6f0" size={15} /><span class="nlp-label">Python</span><code>expressir</code></li>
+          <li><Cube color="#5b9cd4" size={15} /><span class="nlp-label">TypeScript</span><code>@expressir/expressir</code></li>
+          <li><Cube color="#66c4ab" size={15} /><span class="nlp-label">Rust</span><code>expressir</code></li>
+        </ul>
+        <a href="/blog/2026-12-29-expressir-org-and-website" class="arrow-link">
+          Read the announcement
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </article>
+
+      <div class="news-list">
+        <article class="news-item">
+          <p class="news-meta">
+            <span class="tag tag-blue">Engineering</span>
+            <time datetime="2026-11-11">November 11, 2026</time>
+          </p>
+          <h3><a href="/blog/2026-11-11-architecture-port-train">The architecture port train</a></h3>
+          <p class="news-item-desc">
+            Part 21 ships as a compiled PARG artifact, the stable C ABI lands, and the Python and
+            TypeScript/wasm runtimes open over it.
+          </p>
+          <a href="/blog/2026-11-11-architecture-port-train" class="arrow-link">
+            Read the post
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </article>
+
+        <article class="news-item">
+          <p class="news-meta">
+            <span class="tag tag-coral">Playground</span>
+          </p>
+          <h3><a href="/playground">Try the playground</a></h3>
+          <p class="news-item-desc">
+            The expressir-rs engine compiled to wasm, running in your browser — paste an EXPRESS
+            schema or an ISO 10303-21 population.
+          </p>
+          <a href="/playground" class="arrow-link">
+            Open the playground
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </article>
+
+        <article class="news-item">
+          <p class="news-meta">
+            <span class="tag tag-teal">Guide</span>
+          </p>
+          <h3><a href="/guide/getting-started">Getting started</a></h3>
+          <p class="news-item-desc">
+            Install and run Expressir from Ruby, Python, TypeScript/wasm, Rust, or the C ABI.
+          </p>
+          <a href="/guide/getting-started" class="arrow-link">
+            Read the guide
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">★</span>
-      Premier Projects
-    </h2>
-    <p class="section-description">
-      The core projects that form the Expressir ecosystem.
-    </p>
-    <div class="projects-grid">
+  <section class="section wrap" aria-labelledby="premier-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Core &amp; runtimes</p>
+      <h2 id="premier-title" class="section-title">Premier Projects</h2>
+      <p class="section-desc">The core projects that form the Expressir ecosystem.</p>
+    </header>
+
+    <div class="project-grid">
       {premierProjects.map((project) => (
-        <div class="project-card featured">
-          <h3>
-            {project.name}
+        <article class="project-card" style={`--cube:${project.cube}`}>
+          <div class="project-head">
+            <Cube color={project.cube} size={30} />
+            <div>
+              <h3>{project.name}</h3>
+              <p class="project-runtime">{project.runtime}</p>
+            </div>
             {project.version && <span class="version">{project.version}</span>}
-          </h3>
-          <p>{project.description}</p>
-          <div class="links">
-            <a href={project.github} class="primary" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <p class="project-desc">{project.description}</p>
+          <div class="project-links">
+            <a href={project.github} class="chip-link primary" target="_blank" rel="noopener">
+              GitHub
+              <Icon name="arrow-up-right" size={13} />
+            </a>
             {project.docs && (
-              <a href={project.docs} class="secondary" target="_blank" rel="noopener">Docs</a>
+              <a href={project.docs} class="chip-link" target="_blank" rel="noopener">
+                Docs
+                <Icon name="arrow-up-right" size={13} />
+              </a>
             )}
           </div>
-        </div>
+        </article>
       ))}
     </div>
   </section>
 
-  <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">⬡</span>
-      Extended Projects
-    </h2>
-    <p class="section-description">
-      More of the Expressir ecosystem.
-    </p>
-    <div class="project-list">
+  <section class="section wrap" aria-labelledby="extended-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Ecosystem</p>
+      <h2 id="extended-title" class="section-title">Extended Projects</h2>
+      <p class="section-desc">More of the Expressir ecosystem.</p>
+    </header>
+
+    <div class="extended-grid">
       {extendedProjects.map((project) => (
-        <div class="project-list-item">
-          <a href={project.github} target="_blank" rel="noopener">{project.name}</a>
-          <span class="category-badge extended">{project.category}</span>
-        </div>
+        <a
+          href={project.github}
+          class="ext-card"
+          style={`--cube:${project.cube}`}
+          target="_blank"
+          rel="noopener"
+        >
+          <Cube color={project.cube} size={24} />
+          <span class="ext-body">
+            <span class="ext-top">
+              <span class="ext-name">{project.name}</span>
+              <span class="category-badge extended">{project.category}</span>
+            </span>
+            <span class="ext-desc">{project.description}</span>
+          </span>
+          <Icon name="arrow-up-right" size={15} class="ext-arrow" />
+        </a>
       ))}
     </div>
   </section>
 
-  <section class="section">
-    <h2 class="section-title">
-      <span class="icon" aria-hidden="true">✦</span>
-      Features
-    </h2>
+  <section class="section wrap" aria-labelledby="features-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Engine</p>
+      <h2 id="features-title" class="section-title">Features</h2>
+    </header>
+
     <div class="features-grid">
       {features.map((feature) => (
-        <div class="feature-card">
-          <h4>
-            <span aria-hidden="true">{feature.icon}</span>
-            {feature.title}
-          </h4>
+        <article class="feature-card">
+          <span class="feature-glyph">
+            <Icon name={feature.icon} size={28} />
+          </span>
+          <h3>{feature.title}</h3>
           <p>{feature.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="install-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Install</p>
+      <h2 id="install-title" class="section-title">Install Expressir</h2>
+      <p class="section-desc">The same engine, packaged for every tier.</p>
+    </header>
+
+    <div class="install-grid">
+      {installs.map((entry) => (
+        <div class="install-item">
+          <span class="install-lang">
+            <Cube color={entry.cube} size={15} />
+            {entry.lang}
+          </span>
+          <code>{entry.command}</code>
         </div>
       ))}
     </div>

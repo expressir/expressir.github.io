@@ -1,6 +1,7 @@
 ---
 layout: ../layouts/Markdown.astro
 title: Privacy Policy
+eyebrow: Legal
 ---
 
 # Privacy Policy

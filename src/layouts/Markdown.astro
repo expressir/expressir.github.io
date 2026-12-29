@@ -3,7 +3,7 @@ import Base from "./Base.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 
 interface Props {
-  frontmatter: { title?: string; description?: string };
+  frontmatter: { title?: string; description?: string; eyebrow?: string };
 }
 const { frontmatter } = Astro.props;
 ---
@@ -11,8 +11,11 @@ const { frontmatter } = Astro.props;
   title={frontmatter.title ? `${frontmatter.title} — Expressir` : "Expressir"}
   description={frontmatter.description}
 >
-  <div class="mx-auto max-w-3xl px-6 py-12">
-    <article class="prose prose-lg dark:prose-invert max-w-none">
+  <div class="article-wrap page-article">
+    {frontmatter.eyebrow && (
+      <p class="eyebrow"><span class="eyebrow-node"></span>{frontmatter.eyebrow}</p>
+    )}
+    <article class="prose">
       <slot />
     </article>
     <CodeCopy />
