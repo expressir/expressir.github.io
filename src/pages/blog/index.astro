@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
 import lastUpdated from "../../data/last-updated.json";
 
 const modules = import.meta.glob<{ frontmatter: Record<string, any> }>("./*.md", { eager: true });
@@ -21,29 +22,42 @@ const formatUpdated = (date: string) =>
   new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 ---
 <Base title="Blog — Expressir">
-  <div class="mx-auto max-w-3xl px-6 py-12">
-    <h1 class="text-3xl font-bold mb-8">Blog</h1>
-    <div class="flex flex-col gap-6">
+  <div class="wrap blog-index">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>News &amp; notes</p>
+      <h1 class="page-title">Blog</h1>
+      <p class="page-lede">
+        Releases, engineering milestones, and announcements from the Expressir ecosystem.
+      </p>
+    </header>
+
+    <div class="post-list">
       {posts.map((post) => (
-        <a href={post.url} class="block rounded-xl border border-[var(--expressir-divider)] bg-[var(--expressir-bg-soft)] p-6 transition hover:border-brand hover:shadow-[var(--expressir-shadow)]">
-          <div class="mb-2 flex flex-wrap items-center gap-3">
-            <time datetime={post.frontmatter.date} class="text-xs font-medium uppercase tracking-wide text-brand">
+        <article class="post-row">
+          <div class="post-row-meta">
+            <time datetime={post.frontmatter.date} class="post-row-date">
               {formatDate(post.frontmatter.date)}
             </time>
             {post.lastUpdated && (
               <span class="updated-badge">Updated {formatUpdated(post.lastUpdated)}</span>
             )}
           </div>
-          <h2 class="text-xl font-semibold mb-1">{post.frontmatter.title}</h2>
-          {post.frontmatter.authors?.length ? (
-            <p class="text-sm text-[var(--expressir-text-3)] mb-2">
-              By {post.frontmatter.authors.join(", ")}
-            </p>
-          ) : null}
-          {post.frontmatter.description && (
-            <p class="text-[var(--expressir-text-2)]">{post.frontmatter.description}</p>
-          )}
-        </a>
+          <div class="post-row-body">
+            <h2 class="post-row-title">
+              <a href={post.url}>{post.frontmatter.title}</a>
+            </h2>
+            {post.frontmatter.authors?.length ? (
+              <p class="post-row-authors">By {post.frontmatter.authors.join(", ")}</p>
+            ) : null}
+            {post.frontmatter.description && (
+              <p class="post-row-desc">{post.frontmatter.description}</p>
+            )}
+            <a href={post.url} class="arrow-link">
+              Read the post
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+        </article>
       ))}
     </div>
   </div>

@@ -1,19 +1,69 @@
 ---
 import Base from "../layouts/Base.astro";
+
+function cube(cx: number, cy: number, w: number, s: number, h: number) {
+  return {
+    top: `${cx},${cy - s} ${cx + w},${cy} ${cx},${cy + s} ${cx - w},${cy}`,
+    left: `${cx - w},${cy} ${cx},${cy + s} ${cx},${cy + s + h} ${cx - w},${cy + h}`,
+    right: `${cx},${cy + s} ${cx + w},${cy} ${cx + w},${cy + h} ${cx},${cy + s + h}`,
+  };
+}
+
+const root = cube(200, 62, 36, 18, 50);
+const children = [
+  { x: 70, color: "#5b9cd4", geo: cube(70, 215, 26, 13, 36), missing: false },
+  { x: 200, color: "#e48d67", geo: cube(200, 215, 26, 13, 36), missing: false },
+  { x: 330, color: "", geo: cube(330, 215, 26, 13, 36), missing: true },
+];
+const branches = children.map((child) => `M200 130 L${child.x} 202`);
 ---
 <Base title="Page not found — Expressir" description="The page you are looking for could not be found.">
-  <div class="mx-auto max-w-3xl px-6 py-24 text-center">
-    <p class="text-6xl font-bold text-brand">404</p>
-    <h1 class="mt-4 text-3xl font-bold">Page not found</h1>
-    <p class="mx-auto mt-4 max-w-xl text-[var(--expressir-text-2)]">
-      The page you are looking for has moved or no longer exists. Try the
-      <a href="/guide/getting-started">guide</a> or the
-      <a href="/playground">playground</a>.
-    </p>
-    <div class="mt-8 flex flex-wrap justify-center gap-4">
-      <a href="/" class="btn btn-brand">Home</a>
-      <a href="/guide/getting-started" class="btn btn-alt">Read the guide</a>
-      <a href="/blog" class="btn btn-alt">Browse the blog</a>
+  <section class="notfound">
+    <div class="wrap notfound-inner">
+      <div class="notfound-copy">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Error 404</p>
+        <h1 class="page-title">Page not found</h1>
+        <p class="page-lede">
+          The page you are looking for has moved or no longer exists. Try the
+          <a href="/guide/getting-started">guide</a> or the
+          <a href="/playground">playground</a>.
+        </p>
+        <div class="hero-actions">
+          <a href="/" class="btn btn-primary">Home</a>
+          <a href="/guide/getting-started" class="btn btn-secondary">Read the guide</a>
+          <a href="/blog" class="btn btn-ghost">Browse the blog</a>
+        </div>
+      </div>
+
+      <div class="notfound-art" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" focusable="false">
+          {branches.map((d) => (
+            <path class="nf-branch" d={d} />
+          ))}
+
+          <!-- the engine root -->
+          <polygon class="nf-cube" points={root.top} fill="#66c4ab" />
+          <polygon class="nf-cube nf-face-a" points={root.left} />
+          <polygon class="nf-cube nf-face-b" points={root.right} />
+
+          {children.map((child) =>
+            child.missing ? (
+              <>
+                <polygon class="nf-missing" points={child.geo.top} />
+                <polygon class="nf-missing" points={child.geo.left} />
+                <polygon class="nf-missing" points={child.geo.right} />
+                <text class="nf-missing-label" x={child.x} y="250" text-anchor="middle">?</text>
+              </>
+            ) : (
+              <>
+                <polygon class="nf-cube" points={child.geo.top} fill={child.color} />
+                <polygon class="nf-cube nf-face-a" points={child.geo.left} />
+                <polygon class="nf-cube nf-face-b" points={child.geo.right} />
+              </>
+            ),
+          )}
+        </svg>
+      </div>
     </div>
-  </div>
+  </section>
 </Base>

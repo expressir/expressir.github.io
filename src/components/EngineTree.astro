@@ -1,0 +1,152 @@
+---
+// The signature hero graphic: the Expressir mark's expression tree of
+// cubes, redrawn as the real architecture. The teal root cube is
+// expressir-rs, the single Rust core; the four tinted cubes are the
+// runtimes, in the logo's left-to-right colour order. Each cube links
+// to its repository and the branch lines draw in on load.
+interface CubeGeo {
+  top: string;
+  left: string;
+  right: string;
+}
+
+function cube(cx: number, cy: number, w: number, s: number, h: number): CubeGeo {
+  return {
+    top: `${cx},${cy - s} ${cx + w},${cy} ${cx},${cy + s} ${cx - w},${cy}`,
+    left: `${cx - w},${cy} ${cx},${cy + s} ${cx},${cy + s + h} ${cx - w},${cy + h}`,
+    right: `${cx},${cy + s} ${cx + w},${cy} ${cx + w},${cy + h} ${cx},${cy + s + h}`,
+  };
+}
+
+const rootCx = 280;
+const rootCy = 88;
+const rootW = 56;
+const rootS = 28;
+const rootH = 78;
+const rootBottom = rootCy + rootS + rootH; // 194
+
+const runtimes = [
+  {
+    name: "TypeScript",
+    pkg: "expressir-ts",
+    color: "#5b9cd4",
+    href: "https://github.com/expressir/expressir-ts",
+    cx: 78,
+  },
+  {
+    name: "Ruby",
+    pkg: "expressir",
+    color: "#e48d67",
+    href: "https://github.com/expressir/expressir",
+    cx: 212,
+  },
+  {
+    name: "Java",
+    pkg: "expressir-java",
+    color: "#a4d9cc",
+    href: "https://github.com/expressir/expressir-java",
+    cx: 347,
+  },
+  {
+    name: "Python",
+    pkg: "expressir-py",
+    color: "#bcd6f0",
+    href: "https://github.com/expressir/expressir-py",
+    cx: 482,
+  },
+];
+
+const childCy = 312;
+const childW = 36;
+const childS = 18;
+const childH = 50;
+const childTop = childCy - childS; // 294
+const childBottom = childCy + childS + childH; // 380
+
+const root = cube(rootCx, rootCy, rootW, rootS, rootH);
+const nodes = runtimes.map((runtime) => ({
+  ...runtime,
+  geo: cube(runtime.cx, childCy, childW, childS, childH),
+  path: `M${rootCx} ${rootBottom} L${runtime.cx} ${childTop}`,
+}));
+---
+<figure class="engine-figure">
+  <svg
+    class="engine-tree"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 560 448"
+    role="group"
+    aria-label="The engine tree: expressir-rs, the single Rust core, branches to the TypeScript, Ruby, Java, and Python runtimes"
+  >
+    <!-- branch lines draw in first -->
+    {nodes.map((node, i) => (
+      <path
+        class="tree-branch"
+        d={node.path}
+        pathLength="1"
+        style={`--i:${i}`}
+      />
+    ))}
+
+    <!-- root cube: the single engine -->
+    <a
+      class="tree-node tree-root"
+      href="https://github.com/expressir/expressir-rs"
+      target="_blank"
+      rel="noopener"
+      aria-label="expressir-rs — the Rust core — on GitHub"
+    >
+      <title>expressir-rs — the Rust core</title>
+      <text class="tree-label tree-label-root tree-name" x={rootCx} y="22" text-anchor="middle">
+        expressir-rs
+      </text>
+      <text class="tree-label tree-label-root tree-sub" x={rootCx} y="41" text-anchor="middle">
+        RUST CORE · C ABI
+      </text>
+      <g class="tree-cube tree-cube-root">
+        <polygon class="cube-top" points={root.top} fill="#66c4ab" />
+        <polygon class="cube-left" points={root.left} />
+        <polygon class="cube-right" points={root.right} />
+      </g>
+    </a>
+
+    <!-- four runtime cubes -->
+    {nodes.map((node, i) => (
+      <a
+        class="tree-node"
+        href={node.href}
+        target="_blank"
+        rel="noopener"
+        aria-label={`${node.name} runtime — ${node.pkg} on GitHub`}
+      >
+        <title>{`${node.name} runtime — ${node.pkg}`}</title>
+        <g class="tree-cube" style={`--i:${i}`}>
+          <polygon class="cube-top" points={node.geo.top} fill={node.color} />
+          <polygon class="cube-left" points={node.geo.left} />
+          <polygon class="cube-right" points={node.geo.right} />
+        </g>
+        <text
+          class="tree-label tree-name"
+          x={node.cx}
+          y={childBottom + 26}
+          text-anchor="middle"
+          style={`--i:${i}`}
+        >
+          {node.name}
+        </text>
+        <text
+          class="tree-label tree-sub"
+          x={node.cx}
+          y={childBottom + 44}
+          text-anchor="middle"
+          style={`--i:${i}`}
+        >
+          {node.pkg}
+        </text>
+      </a>
+    ))}
+  </svg>
+  <figcaption class="engine-caption">
+    The engine tree: one Rust core, four runtimes.
+  </figcaption>
+</figure>

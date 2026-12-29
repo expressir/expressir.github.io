@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
+import Icon from "../components/Icon.astro";
 
 interface Props {
   title: string;
@@ -47,13 +48,15 @@ const structuredData = JSON.stringify({
   <meta name="twitter:image:alt" content="Expressir — One EXPRESS engine, every language." />
   <script type="application/ld+json" set:html={structuredData} />
   <link rel="alternate" type="application/newsml+xml" href="/news-data/newsml.xml" title="Expressir NewsML-G2 feed" />
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta name="theme-color" content="#264997" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#030712" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a1226" media="(prefers-color-scheme: dark)" />
   <script is:inline>
     // Apply the saved/system theme before first paint to avoid a flash of
     // the wrong color scheme.
@@ -72,17 +75,57 @@ const structuredData = JSON.stringify({
   </script>
 </head>
 <body class="antialiased">
-  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-2 focus:text-black">Skip to content</a>
+  <a href="#main-content" class="skip-link">Skip to content</a>
   <SiteHeader />
   <main id="main-content">
     <slot />
   </main>
   <footer class="site-footer">
-    <p>An open source project of <a href="https://www.ribose.com">Ribose</a></p>
-    <p class="mt-1">
-      <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
-    </p>
-    <p class="mt-1">Copyright © 2026 Ribose</p>
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <img src="/expressir-logo_logo-full-dark.svg" alt="Expressir" width="96" height="33" />
+        <p>
+          One EXPRESS engine, every language. EXPRESS (ISO 10303-11) and ISO 10303-21,
+          from a single Rust core.
+        </p>
+        <p class="footer-attrib">
+          An open source project of <a href="https://www.ribose.com">Ribose</a>
+        </p>
+      </div>
+
+      <nav class="footer-col" aria-label="Explore">
+        <p class="footer-title">Explore</p>
+        <a href="/guide/getting-started">Getting started</a>
+        <a href="/guide">Guide</a>
+        <a href="/playground">Playground</a>
+        <a href="/blog">Blog</a>
+        <a href="/about">About</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Ecosystem">
+        <p class="footer-title">Ecosystem</p>
+        <a href="https://github.com/expressir" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/expressir/expressir-rs" target="_blank" rel="noopener">expressir-rs</a>
+        <a href="https://github.com/expressir/expressir" target="_blank" rel="noopener">expressir</a>
+        <a href="https://github.com/expressir/expressir-py" target="_blank" rel="noopener">expressir-py</a>
+        <a href="https://github.com/expressir/expressir-ts" target="_blank" rel="noopener">expressir-ts</a>
+      </nav>
+
+      <div class="footer-col">
+        <p class="footer-title">Legal</p>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">Content licensed under CC BY 4.0</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>Copyright © 2026 Ribose</p>
+      <p>
+        <a href="https://github.com/expressir/expressir.github.io" target="_blank" rel="noopener">
+          Site source <Icon name="arrow-up-right" size={13} />
+        </a>
+      </p>
+    </div>
   </footer>
 </body>
 </html>

@@ -3,80 +3,139 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Playground">
-  <h1>Playground</h1>
-  <p class="lede">
-    The expressir-rs engine compiled to wasm, running in your browser —
-    the same core the ruby, python, C, and TypeScript tiers use. Paste
-    an EXPRESS schema or an ISO 10303-21 population.
-  </p>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Wasm engine</p>
+      <h1 class="page-title">Playground</h1>
+      <p class="page-lede">
+        The expressir-rs engine compiled to wasm, running in your browser —
+        the same core the ruby, python, C, and TypeScript tiers use. Paste
+        an EXPRESS schema or an ISO 10303-21 population.
+      </p>
+    </header>
 
-  <p>
-    <label for="mode-schema"><input type="radio" name="mode" id="mode-schema" value="schema" checked /> EXPRESS schema</label>
-    &nbsp;
-    <label for="mode-p21"><input type="radio" name="mode" id="mode-p21" value="p21" /> ISO 10303-21 population</label>
-  </p>
+    <section class="pg-shell" aria-label="EXPRESS playground">
+      <div class="pg-toolbar">
+        <div class="segmented" role="radiogroup" aria-label="Input mode">
+          <label class="seg">
+            <input type="radio" name="mode" id="mode-schema" value="schema" checked />
+            <span>EXPRESS schema</span>
+          </label>
+          <label class="seg">
+            <input type="radio" name="mode" id="mode-p21" value="p21" />
+            <span>ISO 10303-21 population</span>
+          </label>
+        </div>
 
-  <textarea id="source" rows="14" spellcheck="false">SCHEMA demo;
-  ENTITY part;
-    name : STRING;
-    (*"demo.part" the identity *)
-    WHERE
-      wr1 : SIZEOF(name) > 0;
-  END_ENTITY;
+        <div class="pg-actions">
+          <button id="example" class="btn btn-secondary" type="button">Load example</button>
+          <button id="run" class="btn btn-primary pg-run" type="button" disabled>
+            Parse
+            <kbd id="run-kbd">⌘↵</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="pg-grid">
+        <div class="pg-pane pg-editor">
+          <div class="pane-head">
+            <span class="pane-title">Input</span>
+            <span class="pane-mode" id="mode-label">EXPRESS schema</span>
+          </div>
+          <label class="sr-only" for="source">EXPRESS source</label>
+          <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off">SCHEMA demo;
+
+ENTITY part;
+  name : STRING;
+  (*"demo.part" the identity *)
+  WHERE
+    wr1 : SIZEOF(name) > 0;
+END_ENTITY;
+
 END_SCHEMA;</textarea>
+        </div>
 
-  <p><button id="run">Parse</button></p>
+        <div class="pg-pane pg-output">
+          <div class="pane-head">
+            <span class="pane-title">Output</span>
+            <span class="pg-status" id="status" role="status" data-state="loading">Loading engine…</span>
+            <button id="copy-output" class="pg-copy" type="button">Copy</button>
+          </div>
+          <pre id="output" aria-live="polite" tabindex="0" data-state="loading">Loading the engine…</pre>
+        </div>
+      </div>
+    </section>
 
-  <h2>Output</h2>
-  <pre id="output" aria-live="polite">Loading the engine…</pre>
+    <p class="pg-hint">
+      The wasm engine runs entirely in this browser tab — nothing is sent to a server.
+    </p>
+  </div>
 </Base>
 
-<style>
-  textarea,
-  pre {
-    width: 100%;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.875rem;
-  }
-  textarea {
-    background: var(--expressir-bg-soft);
-    border: 1px solid var(--expressir-divider);
-    border-radius: 6px;
-    padding: 0.75rem;
-  }
-  button {
-    font-size: 1rem;
-    padding: 0.4rem 1.2rem;
-    cursor: pointer;
-  }
-</style>
-
 <script>
+  const engineBase = new URL("wasm/", import.meta.env.SITE + import.meta.env.BASE_URL).href;
+
+  const out = document.getElementById("output") as HTMLElement;
+  const source = document.getElementById("source") as HTMLTextAreaElement;
+  const runButton = document.getElementById("run") as HTMLButtonElement;
+  const exampleButton = document.getElementById("example") as HTMLButtonElement;
+  const copyButton = document.getElementById("copy-output") as HTMLButtonElement;
+  const statusEl = document.getElementById("status") as HTMLElement;
+  const modeLabel = document.getElementById("mode-label") as HTMLElement;
+  const runKbd = document.getElementById("run-kbd") as HTMLElement;
+
+  const EXAMPLES: Record<"schema" | "p21", string> = {
+    schema: `SCHEMA demo;
+
+ENTITY part;
+  name : STRING;
+  (*"demo.part" the identity *)
+  WHERE
+    wr1 : SIZEOF(name) > 0;
+END_ENTITY;
+
+END_SCHEMA;`,
+    p21: `ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('Expressir playground'),'2;1');
+FILE_NAME('demo.p21','2026-12-29T00:00:00',(''),(''),'','','');
+FILE_SCHEMA(('DEMO'));
+ENDSEC;
+DATA;
+#1=PART('demo',42);
+#2=PART('assembly',7);
+ENDSEC;
+END-ISO-10303-21;`,
+  };
+
   // The engine glue lives in public/ (vendored, BUILT_FROM pins the
   // engine commit). Building the URL at runtime keeps the bundler
   // from resolving it — the browser fetches it straight from the
   // site root.
-  const engineBase = new URL("wasm/", import.meta.env.SITE + import.meta.env.BASE_URL).href;
-  const mod = await import(/* @vite-ignore */ `${engineBase}expressir_rs.js`);
-  const { attach_remarks, format, parse_population, wire_schema } = mod;
+  let engine: any = null;
+  let ready = false;
 
-  const out = document.getElementById("output") as HTMLElement;
-  const source = document.getElementById("source") as HTMLTextAreaElement;
+  const setStatus = (state: string, text: string) => {
+    statusEl.dataset.state = state;
+    statusEl.textContent = text;
+  };
 
-  function mode(): "schema" | "p21" {
-    const picked = document.querySelector(
-      'input[name="mode"]:checked',
-    ) as HTMLInputElement;
-    return picked.value === "p21" ? "p21" : "schema";
-  }
+  const mode = (): "schema" | "p21" => {
+    const picked = document.querySelector('input[name="mode"]:checked') as HTMLInputElement | null;
+    return picked?.value === "p21" ? "p21" : "schema";
+  };
+
+  const updateModeLabel = () => {
+    modeLabel.textContent = mode() === "p21" ? "ISO 10303-21 population" : "EXPRESS schema";
+  };
 
   function runSchema(text: string): string {
-    const attached = attach_remarks(wire_schema(text), text, false);
-    return format(attached, false);
+    const attached = engine.attach_remarks(engine.wire_schema(text), text, false);
+    return engine.format(attached, false);
   }
 
   function runPopulation(text: string): string {
-    const inventory = JSON.parse(parse_population(text));
+    const inventory = JSON.parse(engine.parse_population(text));
     const lines: string[] = [`file_schemas: ${JSON.stringify(inventory.file_schemas)}`];
     lines.push(`records: ${inventory.records.length}`);
     for (const record of inventory.records) {
@@ -87,16 +146,98 @@ END_SCHEMA;</textarea>
     return lines.join("\n");
   }
 
-  function run() {
-    try {
-      out.textContent =
-        mode() === "schema" ? runSchema(source.value) : runPopulation(source.value);
-    } catch (error) {
-      out.textContent = `error: ${String(error)}`;
-    }
-  }
+  const run = () => {
+    if (!ready) return;
+    runButton.disabled = true;
+    setStatus("running", "Parsing");
+    // Let the status paint before the synchronous parse.
+    window.requestAnimationFrame(() => {
+      const started = performance.now();
+      try {
+        const result = mode() === "schema" ? runSchema(source.value) : runPopulation(source.value);
+        out.textContent = result;
+        out.dataset.state = "ok";
+        const elapsed = Math.max(1, Math.round(performance.now() - started));
+        setStatus("ready", `Parsed in ${elapsed} ms`);
+      } catch (error) {
+        out.textContent = String(error);
+        out.dataset.state = "error";
+        setStatus("error", "Parse failed");
+      } finally {
+        runButton.disabled = false;
+      }
+    });
+  };
 
-  await mod.default(`${engineBase}expressir_rs_bg.wasm`);
-  document.getElementById("run")?.addEventListener("click", run);
-  out.textContent = "Ready — press Parse.";
+  runButton.addEventListener("click", run);
+
+  exampleButton.addEventListener("click", () => {
+    source.value = EXAMPLES[mode()];
+    out.dataset.state = "ok";
+    out.textContent = "Example loaded — press Parse.";
+    setStatus(ready ? "ready" : "loading", ready ? "Engine loaded" : "Loading engine…");
+    source.focus();
+  });
+
+  document.querySelectorAll('input[name="mode"]').forEach((input) => {
+    input.addEventListener("change", updateModeLabel);
+  });
+
+  copyButton.addEventListener("click", async () => {
+    const text = out.textContent ?? "";
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* clipboard may be unavailable */
+    }
+    copyButton.textContent = "Copied";
+    copyButton.classList.add("copied");
+    window.setTimeout(() => {
+      copyButton.textContent = "Copy";
+      copyButton.classList.remove("copied");
+    }, 1600);
+  });
+
+  source.addEventListener("keydown", (event) => {
+    if (event.key === "Tab" && !event.shiftKey) {
+      event.preventDefault();
+      source.setRangeText("  ", source.selectionStart, source.selectionEnd, "end");
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      run();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      if (event.target === source) return;
+      event.preventDefault();
+      run();
+    }
+  });
+
+  runKbd.textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+    ? "⌘↵"
+    : "Ctrl ↵";
+
+  const init = async () => {
+    setStatus("loading", "Loading engine…");
+    try {
+      const mod = await import(/* @vite-ignore */ `${engineBase}expressir_rs.js`);
+      await mod.default(`${engineBase}expressir_rs_bg.wasm`);
+      engine = mod;
+      ready = true;
+      runButton.disabled = false;
+      out.dataset.state = "ok";
+      out.textContent = "Ready — press Parse.";
+      setStatus("ready", "Engine loaded");
+    } catch (error) {
+      out.dataset.state = "error";
+      out.textContent = `The wasm engine failed to load: ${String(error)}`;
+      setStatus("error", "Engine unavailable");
+    }
+  };
+
+  init();
 </script>

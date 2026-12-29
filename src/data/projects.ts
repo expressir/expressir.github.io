@@ -7,6 +7,11 @@ export interface Project {
   docs?: string;
   featured: boolean;
   category: string;
+  // The runtime tier shown on the project cards and in the Software menu.
+  runtime: string;
+  // The isometric cube colour: the teal root is the engine (expressir-rs),
+  // the four tinted cubes are the runtimes, as in the logo mark.
+  cube: string;
 }
 
 export const projects: Project[] = [
@@ -18,6 +23,8 @@ export const projects: Project[] = [
     docs: 'https://github.com/expressir/expressir-rs#readme',
     featured: true,
     category: 'Core',
+    runtime: 'Rust core',
+    cube: '#66c4ab',
   },
   {
     name: 'expressir',
@@ -27,6 +34,8 @@ export const projects: Project[] = [
     docs: 'https://github.com/expressir/expressir#readme',
     featured: true,
     category: 'Runtime',
+    runtime: 'Ruby gem',
+    cube: '#e48d67',
   },
   {
     name: 'expressir-ts',
@@ -35,6 +44,8 @@ export const projects: Project[] = [
     github: 'https://github.com/expressir/expressir-ts',
     featured: true,
     category: 'Runtime',
+    runtime: 'TypeScript / wasm',
+    cube: '#5b9cd4',
   },
   {
     name: 'expressir-py',
@@ -44,6 +55,8 @@ export const projects: Project[] = [
     docs: 'https://github.com/expressir/expressir-py#readme',
     featured: true,
     category: 'Runtime',
+    runtime: 'Python · C ABI',
+    cube: '#bcd6f0',
   },
   {
     name: 'expressir-java',
@@ -52,6 +65,8 @@ export const projects: Project[] = [
     github: 'https://github.com/expressir/expressir-java',
     featured: false,
     category: 'Extended',
+    runtime: 'Java parser',
+    cube: '#a4d9cc',
   },
   {
     name: 'expressir-grammar',
@@ -60,6 +75,8 @@ export const projects: Project[] = [
     github: 'https://github.com/expressir/expressir-grammar',
     featured: false,
     category: 'Extended',
+    runtime: 'Parsanol grammar',
+    cube: '#2f75b9',
   },
   {
     name: 'expressir.github.io',
@@ -68,6 +85,8 @@ export const projects: Project[] = [
     github: 'https://github.com/expressir/expressir.github.io',
     featured: false,
     category: 'Extended',
+    runtime: 'Website',
+    cube: '#7c8db0',
   },
 ];
 
@@ -82,6 +101,9 @@ export const softwareNavItems = [...projects]
   .map((p) => ({
     text: p.name,
     link: p.docs || p.github,
+    runtime: p.runtime,
+    cube: p.cube,
+    category: p.category,
   }));
 
 export interface Feature {
@@ -92,32 +114,32 @@ export interface Feature {
 
 export const features: Feature[] = [
   {
-    icon: '🧩',
+    icon: 'core',
     title: 'One core, every language',
     description: 'A single Rust engine ships as a native lib, a stable C ABI, wasm, a Ruby gem, and Python wheels — nobody reimplements EXPRESS.',
   },
   {
-    icon: '📐',
+    icon: 'grammar',
     title: 'Compiled PARG grammars',
     description: 'The EXPRESS and ISO 10303-21 grammars ship as checksummed parsanol artifacts whose trees are pinned byte-for-byte across lanes.',
   },
   {
-    icon: '💬',
+    icon: 'remark',
     title: 'Remark preservation',
     description: 'Tagged and untagged remarks attach to model elements and round-trip through the formatter.',
   },
   {
-    icon: '✅',
+    icon: 'check',
     title: 'Checks and dialects',
     description: 'Static checks with eengine note ids, edition-2 dialect awareness, and a conformance corpus ship with the engine.',
   },
   {
-    icon: '📦',
+    icon: 'p21',
     title: 'Part 21 populations',
     description: 'ISO 10303-21 exchange structures parse to an entity inventory and validate against a schema inventory.',
   },
   {
-    icon: '⚡',
+    icon: 'incremental',
     title: 'Incremental edits',
     description: 'An incremental session re-parses only what an edit invalidated, with wire output identical to a full parse.',
   },

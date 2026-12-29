@@ -1,20 +1,18 @@
 ---
 // Site-wide search. The UI is Pagefind's standard UI bundle, generated at
 // build time by `pagefind --site dist`; it is loaded lazily on first open.
+import Icon from "./Icon.astro";
 ---
 <button
   id="search-open"
   type="button"
-  class="icon-button"
+  class="icon-button search-open"
   aria-label="Search the site"
   aria-haspopup="dialog"
   aria-controls="search-modal"
 >
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" />
-    <path d="m21 21-4.35-4.35" />
-  </svg>
-  <span>Search</span>
+  <Icon name="search" size={15} />
+  <span class="search-label">Search</span>
   <span class="search-hint" aria-hidden="true">⌘K</span>
 </button>
 
@@ -22,10 +20,18 @@
   <div class="search-backdrop" data-search-close></div>
   <div class="search-panel">
     <div class="search-panel-header">
-      <span>Search the documentation and blog</span>
-      <button type="button" class="search-close" data-search-close aria-label="Close search">×</button>
+      <span class="search-panel-title"><Icon name="search" size={14} /> Search Expressir</span>
+      <button type="button" class="search-close" data-search-close aria-label="Close search">
+        <Icon name="close" size={16} />
+      </button>
     </div>
     <div id="search"></div>
+    <div class="search-panel-foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+      <span class="search-foot-brand">Search by Pagefind</span>
+    </div>
   </div>
 </div>
 

@@ -1,6 +1,7 @@
 ---
 import Base from "./Base.astro";
 import CodeCopy from "../components/CodeCopy.astro";
+import Icon from "../components/Icon.astro";
 import lastUpdated from "../data/last-updated.json";
 
 interface Heading {
@@ -17,18 +18,21 @@ interface Props {
 const { frontmatter, headings = [] } = Astro.props;
 
 const guides = [
+  { slug: "", title: "Overview" },
   { slug: "getting-started", title: "Getting started" },
   { slug: "architecture", title: "Architecture" },
   { slug: "part21", title: "Part 21 populations" },
 ];
+const hrefFor = (guide: { slug: string }) =>
+  guide.slug ? `/guide/${guide.slug}` : "/guide";
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const route = path === "/guide" ? "/guide" : path;
+const route = path.startsWith("/guide") ? path : "/guide";
 const currentSlug =
-  route === "/guide" ? "getting-started" : route.replace(/^\/guide\//, "");
+  route === "/guide" ? "" : route.replace(/^\/guide\//, "");
 const activeSlug = guides.some((guide) => guide.slug === currentSlug)
   ? currentSlug
-  : "getting-started";
+  : "";
 const currentIndex = guides.findIndex((guide) => guide.slug === activeSlug);
 const current = guides[currentIndex] ?? guides[0];
 const previous = currentIndex > 0 ? guides[currentIndex - 1] : null;
@@ -62,13 +66,13 @@ const pageTitle =
       ? `${frontmatter.title} — Expressir documentation`
       : `${current.title} — Expressir documentation`)}
 >
-  <div class="guide-layout">
+  <div class="wrap guide-shell">
     <aside class="guide-sidebar" aria-label="Guide navigation">
-      <p class="guide-sidebar-title">Documentation</p>
+      <p class="sidebar-label">Documentation</p>
       <nav class="guide-nav">
         {guides.map((guide) => (
           <a
-            href={`/guide/${guide.slug}`}
+            href={hrefFor(guide)}
             class:list={["docs-nav-link", { active: guide.slug === activeSlug }]}
             aria-current={guide.slug === activeSlug ? "page" : undefined}
           >
@@ -76,35 +80,53 @@ const pageTitle =
           </a>
         ))}
       </nav>
+      <div class="sidebar-card">
+        <p class="sidebar-card-title">In the browser</p>
+        <a class="sidebar-card-link" href="/playground">
+          Open the playground
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
     </aside>
 
-    <div class="guide-content">
-      <article class="prose prose-lg max-w-none dark:prose-invert" data-pagefind-body>
+    <div class="guide-main">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/guide">Guide</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span aria-current="page">{current.title}</span>
+      </nav>
+
+      <article class="prose" data-pagefind-body>
         <slot />
       </article>
 
       <CodeCopy />
 
-      {updatedLabel && (
-        <p class="guide-last-updated">Last updated: {updatedLabel}</p>
-      )}
+      <footer class="guide-foot">
+        {updatedLabel && (
+          <p class="guide-last-updated">
+            <Icon name="clock" size={14} />
+            Last updated: {updatedLabel}
+          </p>
+        )}
 
-      <nav class="guide-pager" aria-label="Guide pagination">
-        {previous ? (
-          <a href={`/guide/${previous.slug}`} class="pager-link previous">
-            <span class="pager-label">Previous</span>
-            {previous.title}
-          </a>
-        ) : (
-          <span></span>
-        )}
-        {next && (
-          <a href={`/guide/${next.slug}`} class="pager-link next">
-            <span class="pager-label">Next</span>
-            {next.title}
-          </a>
-        )}
-      </nav>
+        <nav class="guide-pager" aria-label="Guide pagination">
+          {previous ? (
+            <a href={hrefFor(previous)} class="pager-link previous">
+              <span class="pager-label">Previous</span>
+              <span class="pager-title">{previous.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )}
+          {next && (
+            <a href={hrefFor(next)} class="pager-link next">
+              <span class="pager-label">Next</span>
+              <span class="pager-title">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      </footer>
     </div>
 
     <aside class="guide-toc" aria-label="On this page">
@@ -123,3 +145,41 @@ const pageTitle =
     </aside>
   </div>
 </Base>
+
+<script>
+  (() => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".toc-list a"));
+    if (!links.length) return;
+    const entries = links
+      .map((link) => {
+        const id = decodeURIComponent(link.hash.slice(1));
+        const heading = document.getElementById(id);
+        return heading ? { link, id, heading } : null;
+      })
+      .filter((entry): entry is { link: HTMLAnchorElement; id: string; heading: HTMLElement } => entry !== null);
+    if (!entries.length) return;
+
+    const setActive = (id: string) => {
+      entries.forEach(({ link, id: entryId }) => {
+        const active = entryId === id;
+        link.classList.toggle("active", active);
+        if (active) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const visible = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (records) => {
+        records.forEach((record) => visible.set(record.target.id, record.isIntersecting));
+        const first = entries.find((entry) => visible.get(entry.id));
+        if (first) setActive(first.id);
+      },
+      { rootMargin: "-84px 0px -68% 0px", threshold: 0 },
+    );
+    entries.forEach(({ heading }) => observer.observe(heading));
+  })();
+</script>
