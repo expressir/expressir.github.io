@@ -1,35 +1,88 @@
 ---
-const { title = "Expressir" } = Astro.props;
-const base = import.meta.env.BASE_URL;
-const nav = [
-  ["Architecture", `${base}architecture/`],
-  ["Getting started", `${base}getting-started/`],
-  ["Part 21", `${base}part21/`],
-  ["Playground", `${base}playground/`],
-  ["News", `${base}news/`],
-];
----
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
 
+interface Props {
+  title: string;
+  description?: string;
+  type?: string;
+}
+const {
+  title,
+  description = "Expressir — one EXPRESS engine, every language. EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations: parse, attach remarks, format, and check from a single Rust core shipped for Ruby, Python, TypeScript/wasm, C, and Rust.",
+  type = "website",
+} = Astro.props;
+const canonicalPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const canonicalURL = new URL(canonicalPath, Astro.site ?? "https://www.expressir.org").href;
+const ogImageURL = new URL("/og-image.png", Astro.site ?? "https://www.expressir.org").href;
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Expressir",
+  url: "https://www.expressir.org",
+  description: "Expressir — one EXPRESS engine, every language. EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations: parse, attach remarks, format, and check from a single Rust core shipped for Ruby, Python, TypeScript/wasm, C, and Rust.",
+});
+---
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · Expressir</title>
-  </head>
-  <body>
-    <header class="site">
-      <a class="brand" href={`${base}`}>Expressir</a>
-      <nav>
-        {nav.map(([label, href]) => <a href={href}>{label}</a>)}
-      </nav>
-    </header>
-    <main>
-      <slot />
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalURL} />
+  <meta property="og:site_name" content="Expressir" />
+  <meta property="og:type" content={type} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalURL} />
+  <meta property="og:image" content={ogImageURL} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Expressir — One EXPRESS engine, every language." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageURL} />
+  <meta name="twitter:image:alt" content="Expressir — One EXPRESS engine, every language." />
+  <script type="application/ld+json" set:html={structuredData} />
+  <link rel="alternate" type="application/newsml+xml" href="/news-data/newsml.xml" title="Expressir NewsML-G2 feed" />
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#264997" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#030712" media="(prefers-color-scheme: dark)" />
+  <script is:inline>
+    // Apply the saved/system theme before first paint to avoid a flash of
+    // the wrong color scheme.
+    (() => {
+      try {
+        const stored = localStorage.getItem('expressir-theme');
+        const dark = stored
+          ? stored === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      } catch {
+        /* localStorage may be unavailable */
+      }
+    })();
+  </script>
+</head>
+<body class="antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-2 focus:text-black">Skip to content</a>
+  <SiteHeader />
+  <main id="main-content">
+    <slot />
+  </main>
+  <footer class="site-footer">
+    <p>An open source project of <a href="https://www.ribose.com">Ribose</a></p>
+    <p class="mt-1">
+      <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>
+    </p>
+    <p class="mt-1">Copyright © 2026 Ribose</p>
+  </footer>
+</body>
 </html>
-
-<style is:global>
-  @import "../styles/global.css";
-</style>

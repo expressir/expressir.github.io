@@ -1,13 +1,33 @@
 {
-  "name": "expressir-docs",
+  "name": "expressir.github.io",
+  "version": "2.0.0",
+  "description": "Expressir website: One EXPRESS engine, every language",
   "type": "module",
-  "version": "0.1.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "dev": "npm run last-updated && astro dev",
+    "last-updated": "node scripts/generate-last-updated.mjs",
+    "build": "npm run last-updated && astro build && pagefind --site dist && node scripts/emit-newsml.mjs",
+    "preview": "astro preview",
+    "check:conformance": "node scripts/site-conformance-check.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "astro": "^5.7.0"
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.0",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "js-yaml": "^5.5.1",
+    "marked": "^18.4.1",
+    "newsmlg2": "^0.3.1",
+    "pagefind": "^1.6.0",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0"
   }
 }

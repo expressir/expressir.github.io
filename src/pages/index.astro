@@ -1,40 +1,136 @@
 ---
 import Base from "../layouts/Base.astro";
-const base = import.meta.env.BASE_URL;
+import { premierProjects, extendedProjects, features } from "../data/projects";
 ---
+<Base title="Expressir — One EXPRESS engine, every language">
+  <section class="home-hero">
+    <img
+      src="/expressir-logo_logo-full-light.svg"
+      alt="Expressir"
+      class="home-hero-logo light-only"
+    />
+    <img
+      src="/expressir-logo_logo-full-dark.svg"
+      alt="Expressir"
+      class="home-hero-logo dark-only"
+    />
+    <h1>One EXPRESS engine, every language</h1>
+    <p>
+      Expressir parses EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations, attaches
+      remarks, formats, and checks — from a single Rust core shipped as a Ruby gem, a Python
+      package, TypeScript/wasm, a stable C ABI, and a Rust crate.
+    </p>
+    <div class="home-hero-actions">
+      <a href="/guide/getting-started" class="btn btn-brand">Get Started</a>
+      <a href="/playground" class="btn btn-alt">Try the playground</a>
+      <a href="https://github.com/expressir" class="btn btn-alt">View on GitHub</a>
+    </div>
+    <p class="home-announcement">
+      Expressir now lives in its own GitHub organization, <a href="https://github.com/expressir">expressir</a>.
+      See the <a href="/blog/2026-12-29-expressir-org-and-website">announcement</a>.
+    </p>
+  </section>
 
-<Base title="EXPRESS and ISO 10303-21 tooling">
-  <p class="lede">
-    One EXPRESS engine, every language. Expressir parses EXPRESS
-    schemas and ISO 10303-21 populations, attaches remarks, formats,
-    and checks — from a single Rust core shipped as a native lib, a
-    stable C ABI, wasm, ruby, and python.
-  </p>
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">✦</span>
+      What's New
+    </h2>
+    <p class="section-description">
+      Releases, engineering milestones, and announcements from the Expressir ecosystem.
+    </p>
+    <div class="projects-grid">
+      <div class="project-card featured">
+        <h3>Expressir moves to its own organization</h3>
+        <p>The expressir GitHub organization, the expressir.org website, and the current releases across every runtime.</p>
+        <div class="links">
+          <a href="/blog/2026-12-29-expressir-org-and-website" class="primary">Read the announcement</a>
+        </div>
+      </div>
+      <div class="project-card featured">
+        <h3>The architecture port train</h3>
+        <p>Part 21 ships as a compiled PARG artifact, the stable C ABI lands, and the Python and TypeScript/wasm runtimes open over it.</p>
+        <div class="links">
+          <a href="/blog/2026-11-11-architecture-port-train" class="primary">Read the post</a>
+        </div>
+      </div>
+      <div class="project-card featured">
+        <h3>Try the playground</h3>
+        <p>The expressir-rs engine compiled to wasm, running in your browser — paste an EXPRESS schema or an ISO 10303-21 population.</p>
+        <div class="links">
+          <a href="/playground" class="primary">Open the playground</a>
+        </div>
+      </div>
+      <div class="project-card featured">
+        <h3>Getting started</h3>
+        <p>Install and run Expressir from Ruby, Python, TypeScript/wasm, Rust, or the C ABI.</p>
+        <div class="links">
+          <a href="/guide/getting-started" class="primary">Read the guide</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <h2>The tiers</h2>
-  <table>
-    <thead>
-      <tr><th>Tier</th><th>Package</th><th>Surface</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>Rust</td><td><a href="https://github.com/lutaml/expressir-rs">lutaml/expressir-rs</a></td><td>the core: parse, attach, format, check, Part 21</td></tr>
-      <tr><td>C</td><td><code>expr_*</code> family</td><td>handle-free JSON in/out over the same six operations</td></tr>
-      <tr><td>WebAssembly</td><td><a href="https://github.com/lutaml/expressir-ts">lutaml/expressir-ts</a></td><td>browser/Node via the vendored wasm build</td></tr>
-      <tr><td>Ruby</td><td><a href="https://github.com/lutaml/expressir">lutaml/expressir</a></td><td>the original gem, on the native engine</td></tr>
-      <tr><td>Python</td><td><a href="https://github.com/lutaml/expressir-python">lutaml/expressir-python</a></td><td>ctypes over the C ABI</td></tr>
-    </tbody>
-  </table>
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">★</span>
+      Premier Projects
+    </h2>
+    <p class="section-description">
+      The core projects that form the Expressir ecosystem.
+    </p>
+    <div class="projects-grid">
+      {premierProjects.map((project) => (
+        <div class="project-card featured">
+          <h3>
+            {project.name}
+            {project.version && <span class="version">{project.version}</span>}
+          </h3>
+          <p>{project.description}</p>
+          <div class="links">
+            <a href={project.github} class="primary" target="_blank" rel="noopener">GitHub</a>
+            {project.docs && (
+              <a href={project.docs} class="secondary" target="_blank" rel="noopener">Docs</a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
 
-  <h2>Quickstart</h2>
-  <pre><code>import expressir
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">⬡</span>
+      Extended Projects
+    </h2>
+    <p class="section-description">
+      More of the Expressir ecosystem.
+    </p>
+    <div class="project-list">
+      {extendedProjects.map((project) => (
+        <div class="project-list-item">
+          <a href={project.github} target="_blank" rel="noopener">{project.name}</a>
+          <span class="category-badge extended">{project.category}</span>
+        </div>
+      ))}
+    </div>
+  </section>
 
-wire = expressir.parse_schema("SCHEMA demo; ENTITY e; a : STRING; END_ENTITY; END_SCHEMA;")
-print(expressir.format(expressir.attach_remarks(wire, source)))</code></pre>
-
-  <p>
-    See <a href={`${base}getting-started/`}>getting started</a> for each
-    tier, <a href={`${base}architecture/`}>architecture</a> for how the
-    core is shared, and <a href={`${base}part21/`}>Part 21</a> for the
-    ISO 10303-21 population story.
-  </p>
+  <section class="section">
+    <h2 class="section-title">
+      <span class="icon" aria-hidden="true">✦</span>
+      Features
+    </h2>
+    <div class="features-grid">
+      {features.map((feature) => (
+        <div class="feature-card">
+          <h4>
+            <span aria-hidden="true">{feature.icon}</span>
+            {feature.title}
+          </h4>
+          <p>{feature.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
 </Base>
