@@ -1,0 +1,168 @@
+---
+import { softwareNavItems } from "../data/projects";
+import Search from "./Search.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isGuide = path === "/guide" || path.startsWith("/guide/");
+const introActive = path === "/guide/getting-started";
+const docsActive = isGuide && !introActive;
+const playgroundActive = path === "/playground";
+const blogActive = path === "/blog" || path.startsWith("/blog/");
+const aboutActive = path === "/about";
+---
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/" class="flex shrink-0 items-center gap-2 text-lg font-bold" aria-label="Expressir home">
+      <img src="/expressir-logo_logo-full-light.svg" alt="Expressir" class="h-6 light-only" />
+      <img src="/expressir-logo_logo-full-dark.svg" alt="Expressir" class="h-6 dark-only" />
+    </a>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="menu-toggle"
+      aria-label="Toggle navigation menu"
+      aria-controls="site-menu"
+      aria-expanded="false"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </svg>
+    </button>
+
+    <div id="site-menu" class="site-menu">
+      <a href="/guide/getting-started" class:list={["nav-link", { active: introActive }]} aria-current={introActive ? "page" : undefined}>Getting started</a>
+
+      <div id="software-dropdown" class="nav-dropdown">
+        <button
+          id="software-toggle"
+          type="button"
+          class="nav-dropdown-toggle"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="software-menu"
+        >
+          Software
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software">
+          {softwareNavItems.map((item) => (
+            <a
+              href={item.link}
+              class="dropdown-item"
+              role="menuitem"
+              target="_blank"
+              rel="noopener"
+            >
+              {item.text}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <a href="/guide" class:list={["nav-link", { active: docsActive }]} aria-current={docsActive ? "page" : undefined}>Guide</a>
+      <a href="/playground" class:list={["nav-link", { active: playgroundActive }]} aria-current={playgroundActive ? "page" : undefined}>Playground</a>
+      <a href="/blog" class:list={["nav-link", { active: blogActive }]} aria-current={blogActive ? "page" : undefined}>Blog</a>
+      <a href="/about" class:list={["nav-link", { active: aboutActive }]} aria-current={aboutActive ? "page" : undefined}>About</a>
+      <a href="https://github.com/expressir" class="nav-link" target="_blank" rel="noopener">GitHub</a>
+
+      <Search />
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  (() => {
+    const menuToggle = document.getElementById('menu-toggle');
+    const menu = document.getElementById('site-menu');
+    const dropdown = document.getElementById('software-dropdown');
+    const dropdownToggle = document.getElementById('software-toggle');
+    if (!menuToggle || !menu || !dropdown || !dropdownToggle) return;
+
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    menuToggle.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // The search button lives inside the mobile menu; close the menu when
+    // the modal opens so the two overlays do not stack.
+    document.getElementById('search-open')?.addEventListener('click', closeMenu);
+
+    const dropdownItems = Array.from(document.querySelectorAll('#software-menu a'));
+
+    const setDropdown = (open) => {
+      dropdown.classList.toggle('open', open);
+      dropdownToggle.setAttribute('aria-expanded', String(open));
+    };
+
+    const focusDropdownItem = (index) => {
+      if (!dropdownItems.length) return;
+      const item = dropdownItems[(index + dropdownItems.length) % dropdownItems.length];
+      item.focus();
+    };
+
+    dropdownToggle.addEventListener('click', () => {
+      setDropdown(!dropdown.classList.contains('open'));
+    });
+
+    dropdownToggle.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setDropdown(true);
+        focusDropdownItem(event.key === 'ArrowDown' ? 0 : dropdownItems.length - 1);
+      }
+    });
+
+    dropdownItems.forEach((item, index) => {
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          focusDropdownItem(index + 1);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          focusDropdownItem(index - 1);
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          focusDropdownItem(0);
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          focusDropdownItem(dropdownItems.length - 1);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setDropdown(false);
+          dropdownToggle.focus();
+        }
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!dropdown.contains(event.target)) setDropdown(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const menuWasOpen = menu.classList.contains('open');
+      const dropdownWasOpen = dropdown.classList.contains('open');
+      setDropdown(false);
+      closeMenu();
+      if (dropdownWasOpen) {
+        dropdownToggle.focus();
+      } else if (menuWasOpen) {
+        menuToggle.focus();
+      }
+    });
+  })();
+</script>

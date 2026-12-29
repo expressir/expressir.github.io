@@ -1,0 +1,26 @@
+# Lychee Link Checker Configuration
+# For Documentation: https://github.com/lycheeverse/lychee
+
+# Cache results to avoid re-checking same URLs
+cache = true
+max_cache_age = "1d"
+
+# Check the built Astro site (not code-block examples)
+include_verbatim = false
+
+# File types to check
+include = [
+  "dist/**/*.html"
+]
+
+# Exclude patterns for URLs
+exclude = [
+  ".git",
+  ".github",
+  "node_modules",
+  "vendor",
+  ".bundle",
+  ".sass-cache",
+  ".jekyll-cache",
+  ".astro"
+]

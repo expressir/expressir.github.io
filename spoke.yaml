@@ -1,0 +1,5 @@
+id: expressir
+name: Expressir
+base: https://www.expressir.org
+contentDir: src/pages/blog
+outDir: dist/news-data
