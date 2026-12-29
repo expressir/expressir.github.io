@@ -22,5 +22,8 @@ exclude = [
   ".bundle",
   ".sass-cache",
   ".jekyll-cache",
-  ".astro"
+  ".astro",
+  # The site's own origin is checked as local files; fetching self-referencing
+  # URLs (canonical, RSS, og:image) from production would always fail before a deploy.
+  '^https://(www\.)?expressir\.org'
 ]

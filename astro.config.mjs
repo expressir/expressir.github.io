@@ -15,6 +15,9 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
   site: "https://www.expressir.org",
+  // Collapse whitespace to a single space (pre-7 behavior) instead of
+  // JSX-style removal, which glued text to adjacent inline elements.
+  compressHTML: true,
   redirects: postRedirects,
   markdown: {
     shikiConfig: {
