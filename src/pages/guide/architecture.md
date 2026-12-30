@@ -27,8 +27,10 @@ it over a wire contract — nobody reimplements EXPRESS.
 - **C ABI** — the `expr_*` family: JSON in, JSON out, NULL on failure with a
   thread-local `expr_last_error()`, and `expr_string_free` for every returned
   string.
-- **wasm** — the same six operations behind wasm-bindgen, vendored into
-  [expressir-ts](https://github.com/expressir/expressir-ts) with the pin
-  recorded in `BUILT_FROM`.
+- **wasm** — the same six operations plus the wider 2.5.x surface (LSP
+  inventory, XSD, semantic population typing and validation) behind
+  wasm-bindgen, vendored into
+  [expressir-ts](https://github.com/expressir/expressir-ts) and the site
+  [playground](/playground/), with the pin recorded in `BUILT_FROM`.
 - **PARG artifacts** — grammars ship as checksummed `parsanol-tree/v2`
   envelopes; artifacts declaring the shape parse identically forever.

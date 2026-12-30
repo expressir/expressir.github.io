@@ -50,3 +50,18 @@ Font License (license texts alongside the files): Bricolage Grotesque
 
 The Expressir guides live under `/guide/`. The Rust core and the runtimes have
 their own repositories under [github.com/expressir](https://github.com/expressir).
+
+## Playground engine
+
+The playground runs the expressir-rs engine compiled to wasm, vendored in
+`public/wasm/` (`expressir.js`, `expressir_bg.wasm`, `expressir.d.ts`).
+`public/wasm/BUILT_FROM` pins the expressir-rs commit and records the build
+command; the playground footer reads it at build time.
+
+To refresh the vendored engine from an expressir-rs release tag:
+
+```bash
+(cd expressir-rs && wasm-pack build --release --target web)
+cp expressir-rs/pkg/expressir.js expressir-rs/pkg/expressir_bg.wasm \
+   expressir-rs/pkg/expressir.d.ts public/wasm/
+```
