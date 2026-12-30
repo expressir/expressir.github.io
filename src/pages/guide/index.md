@@ -16,5 +16,5 @@ shipped for Ruby, Python, TypeScript/wasm, C, and Rust.
 
 ## Also see
 
-- The [playground](/playground/) — the engine compiled to wasm, running in your browser.
+- The [playground](/playground/) — format and check an EXPRESS schema, or inspect and validate an ISO 10303-21 population, with the engine compiled to wasm in your browser.
 - The [blog](/blog/) — releases and announcements.

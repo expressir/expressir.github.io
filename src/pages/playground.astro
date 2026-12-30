@@ -1,5 +1,31 @@
 ---
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import Base from "../layouts/Base.astro";
+import { EXAMPLES } from "../data/playground-examples";
+
+// The vendored wasm pin lives beside the engine in public/wasm/BUILT_FROM.
+// Read it at build time so the page footer shows exactly what shipped.
+let engineCommit = "unknown";
+let engineVersion = "expressir-rs";
+let engineBuild = "wasm-pack build --release --target web";
+try {
+  const builtFrom = readFileSync(resolve(process.cwd(), "public/wasm/BUILT_FROM"), "utf8");
+  const lines = builtFrom
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines[0]) engineCommit = lines[0];
+  if (lines.length > 1) {
+    const rest = lines.slice(1).join(" ").replace(/^built with:\s*/i, "");
+    const version = /expressir-rs\s+(v\d+(?:\.\d+)*)/.exec(rest);
+    if (version) engineVersion = `expressir-rs ${version[1]}`;
+    engineBuild = rest.replace(/\s*\(expressir-rs\s+v[^)]*\)\s*$/, "").trim() || engineBuild;
+  }
+} catch {
+  /* BUILT_FROM is optional at render time; the footer falls back to the defaults. */
+}
+const engineShortCommit = engineCommit.slice(0, 8);
 ---
 
 <Base title="Playground">
@@ -9,184 +35,1071 @@ import Base from "../layouts/Base.astro";
       <h1 class="page-title">Playground</h1>
       <p class="page-lede">
         The expressir-rs engine compiled to wasm, running in your browser —
-        the same core the ruby, python, C, and TypeScript tiers use. Paste
-        an EXPRESS schema or an ISO 10303-21 population.
+        the same core the ruby, python, C, and TypeScript tiers use. Format and
+        check an EXPRESS schema, or inspect and validate an ISO 10303-21 population.
       </p>
     </header>
 
     <section class="pg-shell" aria-label="EXPRESS playground">
       <div class="pg-toolbar">
-        <div class="segmented" role="radiogroup" aria-label="Input mode">
-          <label class="seg">
-            <input type="radio" name="mode" id="mode-schema" value="schema" checked />
-            <span>EXPRESS schema</span>
-          </label>
-          <label class="seg">
-            <input type="radio" name="mode" id="mode-p21" value="p21" />
-            <span>ISO 10303-21 population</span>
-          </label>
+        <div class="pg-toolbar-modes">
+          <div class="segmented" role="radiogroup" aria-label="Input mode">
+            <label class="seg">
+              <input type="radio" name="mode" id="mode-schema" value="schema" checked />
+              <span>EXPRESS schema</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="mode" id="mode-p21" value="p21" />
+              <span>ISO 10303-21 population</span>
+            </label>
+          </div>
+
+          <div class="segmented pg-action-group" role="radiogroup" aria-label="Schema action" data-action-group="schema">
+            <label class="seg">
+              <input type="radio" name="schema-action" value="parse" />
+              <span>Parse</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="schema-action" value="format" checked />
+              <span>Format</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="schema-action" value="check" />
+              <span>Check</span>
+            </label>
+          </div>
+
+          <div class="segmented pg-action-group" role="radiogroup" aria-label="Population action" data-action-group="p21" hidden>
+            <label class="seg">
+              <input type="radio" name="p21-action" value="inventory" checked />
+              <span>Inventory</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="p21-action" value="validate" />
+              <span>Validate</span>
+            </label>
+          </div>
         </div>
 
         <div class="pg-actions">
-          <button id="example" class="btn btn-secondary" type="button">Load example</button>
+          <button id="example" class="btn btn-secondary" type="button" title="Load the example for the selected action">Load example</button>
           <button id="run" class="btn btn-primary pg-run" type="button" disabled>
-            Parse
+            Run
             <kbd id="run-kbd">⌘↵</kbd>
           </button>
         </div>
       </div>
 
+      <div class="pg-options">
+        <div class="pg-opt-group" data-options="format">
+          <label class="pg-check">
+            <input type="checkbox" id="opt-remarks" checked />
+            <span>Include remarks</span>
+          </label>
+          <label class="pg-check" title="Treat (** … *) and --- as EXPRESSdoc annotations instead of plain remarks.">
+            <input type="checkbox" id="opt-annotations" />
+            <span>EXPRESSdoc annotations</span>
+          </label>
+        </div>
+        <div class="pg-opt-group" data-options="check" hidden>
+          <label class="pg-select-label" for="opt-dialect">Dialect</label>
+          <select id="opt-dialect" class="pg-select">
+            <option value="">ISO 10303-11 edition 2 (default)</option>
+            <option value="1994">ISO 10303-11:1994 (edition 1)</option>
+          </select>
+        </div>
+        <p class="pg-example-note">
+          <span class="pg-opt-label">Example</span>
+          <span id="example-note">Schema with a tagged remark (loaded)</span>
+        </p>
+      </div>
+
       <div class="pg-grid">
         <div class="pg-pane pg-editor">
-          <div class="pane-head">
-            <span class="pane-title">Input</span>
-            <span class="pane-mode" id="mode-label">EXPRESS schema</span>
+          <div class="pg-subpane">
+            <div class="pane-head">
+              <span class="pane-title">Input</span>
+              <span class="pane-mode" id="mode-label">EXPRESS schema</span>
+            </div>
+            <label class="sr-only" id="source-label" for="source">EXPRESS schema source</label>
+            <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off">{EXAMPLES.format.source}</textarea>
           </div>
-          <label class="sr-only" for="source">EXPRESS source</label>
-          <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off">SCHEMA demo;
-
-ENTITY part;
-  name : STRING;
-  (*"demo.part" the identity *)
-  WHERE
-    wr1 : SIZEOF(name) > 0;
-END_ENTITY;
-
-END_SCHEMA;</textarea>
+          <div class="pg-subpane pg-subpane-schema" id="p21-schema-pane" hidden>
+            <div class="pane-head">
+              <label class="pane-title" for="schema-source">Schema for validation</label>
+              <span class="pane-mode">EXPRESS</span>
+            </div>
+            <textarea id="schema-source" spellcheck="false" autocomplete="off" autocapitalize="off">{EXAMPLES.inventory.schema}</textarea>
+          </div>
         </div>
 
         <div class="pg-pane pg-output">
           <div class="pane-head">
             <span class="pane-title">Output</span>
+            <span class="pane-mode" id="output-label">Formatted EXPRESS</span>
             <span class="pg-status" id="status" role="status" data-state="loading">Loading engine…</span>
-            <button id="copy-output" class="pg-copy" type="button">Copy</button>
+            <div class="pg-output-tools">
+              <button id="copy-output" class="pg-copy" type="button" disabled>Copy</button>
+              <button id="download-output" class="pg-copy" type="button" disabled>Download</button>
+            </div>
           </div>
-          <pre id="output" aria-live="polite" tabindex="0" data-state="loading">Loading the engine…</pre>
+          <div id="output" class="pg-result" aria-live="polite" tabindex="0" data-state="loading">
+            <p class="pg-placeholder">Loading the engine…</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <p class="pg-hint">
-      The wasm engine runs entirely in this browser tab — nothing is sent to a server.
-    </p>
+    <footer class="pg-foot" aria-label="Engine build">
+      <p class="pg-hint">
+        The wasm engine runs entirely in this browser tab — nothing is sent to a server.
+      </p>
+      <p class="pg-engine">
+        Engine <a href="https://github.com/expressir/expressir-rs" target="_blank" rel="noopener">{engineVersion}</a>
+        <span aria-hidden="true">·</span>
+        commit <code>{engineShortCommit}</code>
+        <span aria-hidden="true">·</span>
+        built with <code>{engineBuild}</code>
+      </p>
+    </footer>
   </div>
 </Base>
 
 <script>
-  const engineBase = new URL("wasm/", import.meta.env.SITE + import.meta.env.BASE_URL).href;
+  import { ACTIONS_BY_MODE, EXAMPLES } from "../data/playground-examples";
+  import type { Action, Example, Mode } from "../data/playground-examples";
+
+  interface WasmModule {
+    default(input: { module_or_path: string | URL }): Promise<unknown>;
+    wire_schema(source: string): string;
+    attach_remarks(wire_json: string, source: string, annotations: boolean): string;
+    format(wire_json: string, no_remarks: boolean): string;
+    check(wire_json: string, dialect?: string | null): string;
+    parse_schema(source: string): string;
+    parse_population(source: string): string;
+    parse_population_recovering(source: string): string;
+    validate_population(entities_json: string, source: string): string;
+    validate_population_semantic(schema_wire: string, schema_index: number, source: string): string;
+  }
+
+  interface SchemaSummary {
+    name: string;
+    entities: { name: string; attributes: string[] }[];
+  }
+
+  interface Finding {
+    id: string;
+    severity: string;
+    schema?: string | null;
+    message: string;
+  }
+
+  interface PopulationInventory {
+    file_schemas: string[];
+    records: { id: number; keyword: string; complex: boolean }[];
+    anchors: [string, string][];
+    references: string[];
+  }
+
+  interface Verdict {
+    valid: boolean;
+    errors: string[];
+  }
+
+  interface SemanticNote {
+    id: string;
+    severity: string;
+    instance: number;
+    message: string;
+  }
+
+  interface SemanticReport {
+    notes: SemanticNote[];
+  }
+
+  interface RecoveryEnvelope {
+    ok: boolean;
+    error: null | {
+      offset: number;
+      line: number;
+      column: number;
+      expected: string[];
+      code: string;
+      rule_path: string[];
+      message: string;
+      severity: string;
+    };
+    resyncs: { offset: number; end: number }[];
+    partial_records: unknown[];
+    partial_references: unknown[];
+  }
+
+  interface Diagnostic {
+    title: string;
+    location?: string;
+    frame?: string;
+    detail?: string;
+    expected?: string[];
+    context?: string;
+    notes?: string[];
+  }
+
+  class PlaygroundError extends Error {
+    diagnostic: Diagnostic;
+
+    constructor(diagnostic: Diagnostic) {
+      super(diagnostic.title);
+      this.diagnostic = diagnostic;
+    }
+  }
+
+  interface Outcome {
+    node: HTMLElement;
+    copyText: string;
+    filename: string;
+    state: "ok" | "error";
+    summarize: (elapsedMs: number) => string;
+  }
+
+  // Build the wasm URL at runtime from the site origin so the bundler leaves
+  // public/wasm/ alone and `astro dev` serves the same files as production.
+  const engineBase = new URL(`${import.meta.env.BASE_URL}wasm/`, window.location.origin).href;
 
   const out = document.getElementById("output") as HTMLElement;
   const source = document.getElementById("source") as HTMLTextAreaElement;
+  const schemaSource = document.getElementById("schema-source") as HTMLTextAreaElement;
+  const sourceLabel = document.getElementById("source-label") as HTMLElement;
+  const p21SchemaPane = document.getElementById("p21-schema-pane") as HTMLElement;
+  const grid = document.querySelector<HTMLElement>(".pg-grid") as HTMLElement;
   const runButton = document.getElementById("run") as HTMLButtonElement;
   const exampleButton = document.getElementById("example") as HTMLButtonElement;
   const copyButton = document.getElementById("copy-output") as HTMLButtonElement;
+  const downloadButton = document.getElementById("download-output") as HTMLButtonElement;
   const statusEl = document.getElementById("status") as HTMLElement;
   const modeLabel = document.getElementById("mode-label") as HTMLElement;
+  const outputLabel = document.getElementById("output-label") as HTMLElement;
   const runKbd = document.getElementById("run-kbd") as HTMLElement;
+  const exampleNote = document.getElementById("example-note") as HTMLElement;
+  const remarksOpt = document.getElementById("opt-remarks") as HTMLInputElement;
+  const annotationsOpt = document.getElementById("opt-annotations") as HTMLInputElement;
+  const dialectOpt = document.getElementById("opt-dialect") as HTMLSelectElement;
+  const optionGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-options]"));
+  const actionGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-action-group]"));
 
-  const EXAMPLES: Record<"schema" | "p21", string> = {
-    schema: `SCHEMA demo;
-
-ENTITY part;
-  name : STRING;
-  (*"demo.part" the identity *)
-  WHERE
-    wr1 : SIZEOF(name) > 0;
-END_ENTITY;
-
-END_SCHEMA;`,
-    p21: `ISO-10303-21;
-HEADER;
-FILE_DESCRIPTION(('Expressir playground'),'2;1');
-FILE_NAME('demo.p21','2026-12-29T00:00:00',(''),(''),'','','');
-FILE_SCHEMA(('DEMO'));
-ENDSEC;
-DATA;
-#1=PART('demo',42);
-#2=PART('assembly',7);
-ENDSEC;
-END-ISO-10303-21;`,
+  const MODE_LABELS: Record<Mode, string> = {
+    schema: "EXPRESS schema",
+    p21: "ISO 10303-21 population",
+  };
+  const SOURCE_LABELS: Record<Mode, string> = {
+    schema: "EXPRESS schema source",
+    p21: "ISO 10303-21 population source",
+  };
+  const OUTPUT_LABELS: Record<Action, string> = {
+    parse: "Schema inventory",
+    format: "Formatted EXPRESS",
+    check: "Diagnostics",
+    inventory: "Population inventory",
+    validate: "Validation",
+  };
+  const RUN_VERBS: Record<Action, string> = {
+    parse: "parse the schema",
+    format: "format the schema",
+    check: "check the schema",
+    inventory: "parse the population",
+    validate: "validate the population against the schema",
   };
 
-  // The engine glue lives in public/ (vendored, BUILT_FROM pins the
-  // engine commit). Building the URL at runtime keeps the bundler
-  // from resolving it — the browser fetches it straight from the
-  // site root.
-  let engine: any = null;
+  let engine: WasmModule | null = null;
   let ready = false;
+  let running = false;
+  let activeMode: Mode = "schema";
+  let activeAction: Action = "format";
+
+  // Per-mode editor drafts so switching between a schema and a population
+  // never clobbers the other input.
+  const drafts: Record<Mode, { source: string; schema: string }> = {
+    schema: { source: EXAMPLES.format.source, schema: "" },
+    p21: { source: EXAMPLES.inventory.source, schema: EXAMPLES.inventory.schema ?? "" },
+  };
+
+  let lastResult: { text: string; filename: string | null } | null = null;
 
   const setStatus = (state: string, text: string) => {
     statusEl.dataset.state = state;
     statusEl.textContent = text;
   };
 
-  const mode = (): "schema" | "p21" => {
-    const picked = document.querySelector('input[name="mode"]:checked') as HTMLInputElement | null;
+  const mode = (): Mode => {
+    const picked = document.querySelector<HTMLInputElement>('input[name="mode"]:checked');
     return picked?.value === "p21" ? "p21" : "schema";
   };
 
-  const updateModeLabel = () => {
-    modeLabel.textContent = mode() === "p21" ? "ISO 10303-21 population" : "EXPRESS schema";
+  const actionFor = (m: Mode): Action => {
+    const picked = document.querySelector<HTMLInputElement>(`input[name="${m}-action"]:checked`);
+    const value = picked?.value as Action | undefined;
+    return value && ACTIONS_BY_MODE[m].includes(value) ? value : ACTIONS_BY_MODE[m][0];
   };
 
-  function runSchema(text: string): string {
-    const attached = engine.attach_remarks(engine.wire_schema(text), text, false);
-    return engine.format(attached, false);
+  const pluralWord = (count: number, singular: string, plural = `${singular}s`) =>
+    count === 1 ? singular : plural;
+
+  const matchesExample = (example: Example): boolean =>
+    source.value === example.source &&
+    (mode() !== "p21" || schemaSource.value === (example.schema ?? ""));
+
+  const refreshExampleNote = () => {
+    const example = EXAMPLES[activeAction];
+    exampleNote.textContent = matchesExample(example)
+      ? `${example.label} (loaded)`
+      : `${example.label} — Load example`;
+  };
+
+  const updateChrome = () => {
+    const m = mode();
+    for (const group of actionGroups) {
+      group.hidden = group.dataset.actionGroup !== m;
+    }
+    p21SchemaPane.hidden = m !== "p21";
+    for (const group of optionGroups) {
+      group.hidden = !(m === "schema" && group.dataset.options === activeAction);
+    }
+    grid.dataset.mode = m;
+    modeLabel.textContent = MODE_LABELS[m];
+    sourceLabel.textContent = SOURCE_LABELS[m];
+    outputLabel.textContent = OUTPUT_LABELS[activeAction];
+    refreshExampleNote();
+  };
+
+  // ---- DOM builders (textContent only: engine output is never injected as HTML) ----
+
+  function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string,
+  ): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
   }
 
-  function runPopulation(text: string): string {
-    const inventory = JSON.parse(engine.parse_population(text));
-    const lines: string[] = [`file_schemas: ${JSON.stringify(inventory.file_schemas)}`];
-    lines.push(`records: ${inventory.records.length}`);
-    for (const record of inventory.records) {
-      lines.push(`  #${record.id} = ${record.keyword}${record.complex ? " (complex)" : ""}`);
+  function statGrid(stats: [string | number, string][]): HTMLElement {
+    const wrap = el("div", "pg-stats");
+    for (const [value, label] of stats) {
+      const stat = el("div", "pg-stat");
+      stat.append(el("span", "pg-stat-value", String(value)), el("span", "pg-stat-label", label));
+      wrap.append(stat);
     }
-    lines.push(`anchors: ${JSON.stringify(inventory.anchors)}`);
-    lines.push(`references: ${JSON.stringify(inventory.references)}`);
-    return lines.join("\n");
+    return wrap;
   }
+
+  function section(title: string, count?: number): HTMLElement {
+    const sec = el("section", "pg-section");
+    const head = el("h2", "pg-section-title", title);
+    if (count !== undefined) head.append(el("span", "pg-count", String(count)));
+    sec.append(head);
+    return sec;
+  }
+
+  function rawJson(text: string): HTMLElement {
+    const details = el("details", "pg-raw");
+    details.append(el("summary", undefined, "Raw JSON"));
+    details.append(el("pre", "pg-raw-json", text));
+    return details;
+  }
+
+  function severityTag(severity: string): HTMLElement {
+    const label = severity.charAt(0).toUpperCase() + severity.slice(1);
+    const cls = severity === "error" ? "tag tag-coral" : severity === "warning" ? "tag tag-blue" : "tag";
+    return el("span", cls, label);
+  }
+
+  function findingItem(finding: {
+    id: string;
+    severity: string;
+    message: string;
+    schema?: string | null;
+    instance?: number;
+  }): HTMLElement {
+    const item = el("li", "pg-finding");
+    item.dataset.severity = finding.severity;
+    const head = el("div", "pg-finding-head");
+    head.append(severityTag(finding.severity));
+    head.append(el("code", "pg-finding-id", finding.id));
+    if (finding.schema) head.append(el("span", "pg-finding-meta", `schema: ${finding.schema}`));
+    if (finding.instance !== undefined) {
+      head.append(el("span", "pg-finding-meta", `instance #${finding.instance}`));
+    }
+    item.append(head);
+    item.append(el("p", "pg-finding-message", finding.message));
+    return item;
+  }
+
+  function errorLine(message: string): HTMLElement {
+    const item = el("li", "pg-error-line");
+    const match = /^(#\d+):\s*(.*)$/.exec(message);
+    if (match) {
+      item.append(el("code", "pg-ref", match[1]));
+      item.append(" ");
+      item.append(match[2]);
+    } else {
+      item.textContent = message;
+    }
+    return item;
+  }
+
+  // ---- Error diagnostics -----------------------------------------------------
+
+  function errorMessage(error: unknown): string {
+    if (typeof error === "string") return error;
+    if (error instanceof Error) return error.message;
+    return String(error);
+  }
+
+  // EXPRESS parse errors report a UTF-8 byte offset; map it to a 1-based
+  // line/column and render a code frame so the user can see the spot.
+  function locateOffset(text: string, byteOffset: number): { line: number; column: number } {
+    const bytes = new TextEncoder().encode(text);
+    const clamped = Math.max(0, Math.min(Number.isFinite(byteOffset) ? Math.trunc(byteOffset) : 0, bytes.length));
+    const prefix = new TextDecoder().decode(bytes.slice(0, clamped));
+    const lines = prefix.split("\n");
+    return { line: lines.length, column: (lines[lines.length - 1] ?? "").length + 1 };
+  }
+
+  function codeFrame(text: string, lineNumber: number, column: number, radius = 1): string {
+    const lines = text.split(/\r?\n/);
+    if (lineNumber < 1 || lineNumber > lines.length) return "";
+    const start = Math.max(1, lineNumber - radius);
+    const end = Math.min(lines.length, lineNumber + radius);
+    const width = String(end).length;
+    const out: string[] = [];
+    for (let n = start; n <= end; n++) {
+      const raw = lines[n - 1] ?? "";
+      out.push(`${String(n).padStart(width)} | ${raw.replace(/\t/g, "  ")}`);
+      if (n === lineNumber) {
+        const before = raw.slice(0, Math.max(0, column - 1)).replace(/\t/g, "  ");
+        out.push(`${" ".repeat(width)} | ${" ".repeat(before.length)}^`);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function schemaFailure(text: string, error: unknown): PlaygroundError {
+    const message = errorMessage(error);
+    const match = /position:\s*(\d+)/.exec(message);
+    if (!match) {
+      return new PlaygroundError({ title: "EXPRESS parse error", detail: message });
+    }
+    const offset = Number(match[1]);
+    const { line, column } = locateOffset(text, offset);
+    return new PlaygroundError({
+      title: "EXPRESS parse error",
+      location: `Line ${line}, column ${column} · byte offset ${offset}`,
+      frame: codeFrame(text, line, column),
+      detail: "The EXPRESS parser could not read the schema at this point.",
+    });
+  }
+
+  function populationFailure(text: string, error: unknown): PlaygroundError {
+    let envelope: RecoveryEnvelope | null = null;
+    try {
+      envelope = JSON.parse(engine!.parse_population_recovering(text)) as RecoveryEnvelope;
+    } catch {
+      /* fall through to the raw message */
+    }
+    const detail = envelope?.error;
+    if (detail) {
+      const located =
+        Number.isFinite(detail.line) && detail.line > 0 && Number.isFinite(detail.column) && detail.column > 0
+          ? { line: detail.line, column: detail.column }
+          : locateOffset(text, detail.offset);
+      const diagnostic: Diagnostic = {
+        title: "ISO 10303-21 parse error",
+        location: `Line ${located.line}, column ${located.column} · byte offset ${detail.offset}`,
+        frame: codeFrame(text, located.line, located.column),
+        expected: detail.expected?.length ? detail.expected : undefined,
+        context: detail.rule_path?.length ? detail.rule_path.join(" › ") : undefined,
+      };
+      const notes: string[] = [];
+      if (envelope?.resyncs?.length) {
+        notes.push(
+          `${envelope.resyncs.length} recovery ${pluralWord(envelope.resyncs.length, "resync span")} skipped to keep parsing`,
+        );
+      }
+      if (envelope?.partial_records?.length) {
+        notes.push(
+          `${envelope.partial_records.length} partial ${pluralWord(envelope.partial_records.length, "record")} recovered`,
+        );
+      }
+      if (notes.length) diagnostic.notes = notes;
+      return new PlaygroundError(diagnostic);
+    }
+    return new PlaygroundError({
+      title: "ISO 10303-21 parse error",
+      detail: errorMessage(error).replace(/^p21 parse:\s*/, ""),
+    });
+  }
+
+  function parseSchemaWire(text: string): string {
+    try {
+      return engine!.wire_schema(text);
+    } catch (error) {
+      throw schemaFailure(text, error);
+    }
+  }
+
+  function parsePopulation(text: string): string {
+    try {
+      return engine!.parse_population(text);
+    } catch (error) {
+      throw populationFailure(text, error);
+    }
+  }
+
+  // ---- Actions ---------------------------------------------------------------
+
+  function executeParse(text: string): Outcome {
+    let schemas: SchemaSummary[];
+    try {
+      schemas = JSON.parse(engine!.parse_schema(text)) as SchemaSummary[];
+    } catch (error) {
+      throw schemaFailure(text, error);
+    }
+    const entityCount = schemas.reduce((n, s) => n + s.entities.length, 0);
+    const attributeCount = schemas.reduce(
+      (n, s) => n + s.entities.reduce((m, e) => m + e.attributes.length, 0),
+      0,
+    );
+    const node = el("div", "pg-result-body");
+    node.append(
+      statGrid([
+        [schemas.length, "Schemas"],
+        [entityCount, "Entities"],
+        [attributeCount, "Attributes"],
+      ]),
+    );
+    if (schemas.length === 0) {
+      node.append(el("p", "pg-muted", "No schemas found in the source."));
+    }
+    for (const schema of schemas) {
+      const sec = section("Schema");
+      sec.querySelector(".pg-section-title")!.append(el("code", undefined, schema.name));
+      if (schema.entities.length === 0) {
+        sec.append(el("p", "pg-muted", "No entities declared."));
+      } else {
+        const list = el("ul", "pg-entities");
+        for (const entity of schema.entities) {
+          const item = el("li", "pg-entity");
+          item.append(el("code", "pg-entity-name", entity.name));
+          const attrs = el("div", "pg-attrs");
+          if (entity.attributes.length === 0) {
+            attrs.append(el("span", "pg-muted", "no attributes"));
+          } else {
+            for (const attribute of entity.attributes) attrs.append(el("span", "pg-attr", attribute));
+          }
+          item.append(attrs);
+          list.append(item);
+        }
+        sec.append(list);
+      }
+      node.append(sec);
+    }
+    const copyText = JSON.stringify(schemas, null, 2);
+    node.append(rawJson(copyText));
+    return {
+      node,
+      copyText,
+      filename: "expressir-schema-inventory.json",
+      state: "ok",
+      summarize: (ms) => `Parsed in ${ms} ms`,
+    };
+  }
+
+  function executeFormat(text: string): Outcome {
+    const includeRemarks = remarksOpt.checked;
+    const annotations = annotationsOpt.checked;
+    const wire = parseSchemaWire(text);
+    let attached: string;
+    try {
+      attached = engine!.attach_remarks(wire, text, annotations);
+    } catch (error) {
+      throw schemaFailure(text, error);
+    }
+    let formatted: string;
+    try {
+      formatted = engine!.format(attached, !includeRemarks);
+    } catch (error) {
+      throw new PlaygroundError({ title: "Format failed", detail: errorMessage(error) });
+    }
+    const node = el("div", "pg-result-body");
+    node.append(el("pre", "pg-text", formatted));
+    return {
+      node,
+      copyText: formatted,
+      filename: "expressir-formatted.exp",
+      state: "ok",
+      summarize: (ms) => `Formatted in ${ms} ms`,
+    };
+  }
+
+  function executeCheck(text: string): Outcome {
+    const dialect = dialectOpt.value;
+    const wire = parseSchemaWire(text);
+    let attached: string;
+    try {
+      attached = engine!.attach_remarks(wire, text, false);
+    } catch (error) {
+      throw schemaFailure(text, error);
+    }
+    let findings: Finding[];
+    try {
+      findings = JSON.parse(engine!.check(attached, dialect || null)) as Finding[];
+    } catch (error) {
+      throw new PlaygroundError({ title: "Check failed", detail: errorMessage(error) });
+    }
+    const errorCount = findings.filter((f) => f.severity === "error").length;
+    const warningCount = findings.filter((f) => f.severity === "warning").length;
+    const node = el("div", "pg-result-body");
+    if (findings.length === 0) {
+      const empty = el("div", "pg-empty pg-empty-ok");
+      empty.append(el("p", "pg-empty-title", "No findings"));
+      empty.append(
+        el(
+          "p",
+          "pg-muted",
+          dialect
+            ? "The checker found no issues under ISO 10303-11:1994 (edition 1)."
+            : "The checker found no issues under the default dialect.",
+        ),
+      );
+      node.append(empty);
+    } else {
+      const bits = [`${findings.length} ${pluralWord(findings.length, "finding")}`];
+      if (errorCount) bits.push(`${errorCount} ${pluralWord(errorCount, "error")}`);
+      if (warningCount) bits.push(`${warningCount} ${pluralWord(warningCount, "warning")}`);
+      node.append(el("p", "pg-summary", bits.join(" · ")));
+      const list = el("ul", "pg-findings");
+      for (const finding of findings) list.append(findingItem(finding));
+      node.append(list);
+    }
+    const copyText = JSON.stringify(findings, null, 2);
+    node.append(rawJson(copyText));
+    return {
+      node,
+      copyText,
+      filename: "expressir-check.json",
+      state: errorCount > 0 ? "error" : "ok",
+      summarize: (ms) =>
+        findings.length === 0
+          ? `No findings in ${ms} ms`
+          : `${findings.length} ${pluralWord(findings.length, "finding")} in ${ms} ms`,
+    };
+  }
+
+  function executeInventory(text: string): Outcome {
+    const inventory = JSON.parse(parsePopulation(text)) as PopulationInventory;
+    const node = el("div", "pg-result-body");
+    node.append(
+      statGrid([
+        [inventory.records.length, "Records"],
+        [inventory.file_schemas.length, "File schemas"],
+        [inventory.anchors.length, "Anchors"],
+        [inventory.references.length, "References"],
+      ]),
+    );
+
+    const schemaSec = section("File schemas", inventory.file_schemas.length);
+    if (inventory.file_schemas.length === 0) {
+      schemaSec.append(el("p", "pg-muted", "No FILE_SCHEMA declared."));
+    } else {
+      const chips = el("div", "pg-chips");
+      for (const name of inventory.file_schemas) chips.append(el("span", "pg-chip", name));
+      schemaSec.append(chips);
+    }
+    node.append(schemaSec);
+
+    const recordSec = section("Records", inventory.records.length);
+    if (inventory.records.length === 0) {
+      recordSec.append(el("p", "pg-muted", "No entity instances in the DATA section."));
+    } else {
+      const wrap = el("div", "pg-table-wrap");
+      const table = el("table", "pg-table");
+      const thead = el("thead");
+      const headRow = el("tr");
+      for (const label of ["#", "Keyword", "Kind"]) headRow.append(el("th", undefined, label));
+      thead.append(headRow);
+      table.append(thead);
+      const tbody = el("tbody");
+      for (const record of inventory.records) {
+        const row = el("tr");
+        row.append(el("td", "pg-table-id", `#${record.id}`));
+        const keyword = el("td");
+        keyword.append(el("code", undefined, record.keyword));
+        row.append(keyword);
+        const kind = el("td");
+        kind.append(
+          record.complex
+            ? el("span", "tag tag-blue", "Complex")
+            : el("span", "pg-muted", "Simple"),
+        );
+        row.append(kind);
+        tbody.append(row);
+      }
+      table.append(tbody);
+      wrap.append(table);
+      recordSec.append(wrap);
+    }
+    node.append(recordSec);
+
+    if (inventory.anchors.length > 0) {
+      const anchorSec = section("Anchors", inventory.anchors.length);
+      const list = el("ul", "pg-message-list");
+      for (const [name, target] of inventory.anchors) {
+        const item = el("li");
+        item.append(el("code", undefined, name));
+        item.append(" → ");
+        item.append(el("code", undefined, target));
+        list.append(item);
+      }
+      anchorSec.append(list);
+      node.append(anchorSec);
+    }
+
+    if (inventory.references.length > 0) {
+      const refSec = section("References", inventory.references.length);
+      const list = el("ul", "pg-message-list");
+      for (const ref of inventory.references) {
+        const item = el("li");
+        item.append(el("code", undefined, ref));
+        list.append(item);
+      }
+      refSec.append(list);
+      node.append(refSec);
+    }
+
+    const copyText = JSON.stringify(inventory, null, 2);
+    node.append(rawJson(copyText));
+    return {
+      node,
+      copyText,
+      filename: "expressir-population-inventory.json",
+      state: "ok",
+      summarize: (ms) => `Parsed in ${ms} ms`,
+    };
+  }
+
+  function executeValidate(populationText: string, schemaText: string): Outcome {
+    if (!schemaText.trim()) {
+      throw new PlaygroundError({
+        title: "Schema required",
+        detail:
+          "Add the EXPRESS schema that declares the population's entities to the Schema for validation box, then run Validate again.",
+      });
+    }
+    let schemas: SchemaSummary[];
+    try {
+      schemas = JSON.parse(engine!.parse_schema(schemaText)) as SchemaSummary[];
+    } catch (error) {
+      throw schemaFailure(schemaText, error);
+    }
+    const wire = parseSchemaWire(schemaText);
+    let attached: string;
+    try {
+      attached = engine!.attach_remarks(wire, schemaText, false);
+    } catch (error) {
+      throw schemaFailure(schemaText, error);
+    }
+    const entities = schemas.flatMap((s) => s.entities.map((e) => e.name));
+    const inventory = JSON.parse(parsePopulation(populationText)) as PopulationInventory;
+    let verdict: Verdict;
+    try {
+      verdict = JSON.parse(
+        engine!.validate_population(JSON.stringify(entities), populationText),
+      ) as Verdict;
+    } catch (error) {
+      throw populationFailure(populationText, error);
+    }
+    let semantic: SemanticReport = { notes: [] };
+    let semanticError: string | null = null;
+    if (schemas.length > 0) {
+      try {
+        semantic = JSON.parse(
+          engine!.validate_population_semantic(attached, 0, populationText),
+        ) as SemanticReport;
+      } catch (error) {
+        semanticError = errorMessage(error);
+      }
+    }
+    const recordCount = inventory.records.length;
+    const entityNames = entities.length
+      ? entities.map((name) => name.toUpperCase()).join(", ")
+      : "none";
+    const schemaNames = schemas.map((s) => s.name).join(", ") || "the schema";
+    const node = el("div", "pg-result-body");
+
+    const banner = el("div", "pg-verdict");
+    banner.dataset.verdict = verdict.valid ? "valid" : "invalid";
+    banner.append(
+      el("span", verdict.valid ? "tag tag-teal" : "tag tag-coral", verdict.valid ? "Valid" : "Invalid"),
+    );
+    const bannerText = verdict.valid
+      ? `${recordCount} ${pluralWord(recordCount, "record")} ${recordCount === 1 ? "resolves" : "resolve"} against ${entities.length} ${pluralWord(entities.length, "entity keyword")} (${entityNames}) from ${schemaNames}.`
+      : `${verdict.errors.length} ${pluralWord(verdict.errors.length, "record keyword issue")} across ${recordCount} ${pluralWord(recordCount, "record")} checked against ${entities.length} ${pluralWord(entities.length, "entity keyword")} (${entityNames}) from ${schemaNames}.`;
+    banner.append(el("p", "pg-verdict-text", bannerText));
+    node.append(banner);
+
+    const keywordSec = section("Keyword resolution", verdict.errors.length);
+    if (verdict.errors.length === 0) {
+      keywordSec.append(
+        el("p", "pg-ok-line", "Every record keyword resolves to an entity declared in the schema."),
+      );
+    } else {
+      const list = el("ul", "pg-message-list");
+      for (const message of verdict.errors) list.append(errorLine(message));
+      keywordSec.append(list);
+    }
+    node.append(keywordSec);
+
+    const semanticErrors = semantic.notes.filter((note) => note.severity === "error").length;
+    const semanticSec = section("Typing and semantic notes", semantic.notes.length);
+    if (schemas.length > 1) {
+      semanticSec.append(
+        el("p", "pg-muted", `Typing runs against the first schema (${schemas[0].name}).`),
+      );
+    }
+    if (semanticError) {
+      semanticSec.append(el("p", "pg-muted", `Semantic checks unavailable: ${semanticError}`));
+    } else if (semantic.notes.length === 0) {
+      semanticSec.append(
+        el("p", "pg-ok-line", "No semantic notes — instances type-check against the schema."),
+      );
+    } else {
+      const list = el("ul", "pg-findings");
+      for (const note of semantic.notes) {
+        list.append(
+          findingItem({
+            id: note.id,
+            severity: note.severity,
+            message: note.message,
+            instance: note.instance,
+          }),
+        );
+      }
+      semanticSec.append(list);
+    }
+    node.append(semanticSec);
+
+    const copyText = JSON.stringify(
+      {
+        valid: verdict.valid,
+        errors: verdict.errors,
+        semantic_notes: semantic.notes,
+        entities,
+        records: recordCount,
+      },
+      null,
+      2,
+    );
+    node.append(rawJson(copyText));
+    const hasIssues = !verdict.valid || semanticErrors > 0;
+    return {
+      node,
+      copyText,
+      filename: "expressir-validation.json",
+      state: hasIssues ? "error" : "ok",
+      summarize: (ms) =>
+        verdict.valid
+          ? semanticErrors > 0
+            ? `${semanticErrors} ${pluralWord(semanticErrors, "semantic note")} in ${ms} ms`
+            : `Valid in ${ms} ms`
+          : `Invalid in ${ms} ms`,
+    };
+  }
+
+  function execute(action: Action, text: string, schemaText: string): Outcome {
+    switch (action) {
+      case "parse":
+        return executeParse(text);
+      case "format":
+        return executeFormat(text);
+      case "check":
+        return executeCheck(text);
+      case "inventory":
+        return executeInventory(text);
+      case "validate":
+        return executeValidate(text, schemaText);
+    }
+  }
+
+  // ---- Rendering -------------------------------------------------------------
+
+  const showPlaceholder = (message: string) => {
+    out.replaceChildren(el("p", "pg-placeholder", message));
+    out.dataset.state = "idle";
+    out.scrollTop = 0;
+  };
+
+  const resetOutput = (message: string, statusText: string) => {
+    showPlaceholder(message);
+    lastResult = null;
+    copyButton.disabled = true;
+    downloadButton.disabled = true;
+    setStatus(ready ? "ready" : "loading", statusText);
+  };
+
+  function renderFailure(error: unknown, elapsed: number) {
+    const diagnostic: Diagnostic =
+      error instanceof PlaygroundError
+        ? error.diagnostic
+        : { title: "Run failed", detail: errorMessage(error) };
+    const node = el("div", "pg-result-body pg-error");
+    node.append(el("p", "pg-error-title", diagnostic.title));
+    if (diagnostic.location) node.append(el("p", "pg-error-loc", diagnostic.location));
+    if (diagnostic.frame) node.append(el("pre", "pg-frame", diagnostic.frame));
+    if (diagnostic.detail) node.append(el("p", "pg-error-detail", diagnostic.detail));
+    if (diagnostic.expected?.length) {
+      const details = el("details", "pg-expected");
+      details.append(el("summary", undefined, `Expected tokens (${diagnostic.expected.length})`));
+      const tokens = el("div", "pg-token-list");
+      for (const token of diagnostic.expected) tokens.append(el("code", "pg-token", token));
+      details.append(tokens);
+      node.append(details);
+    }
+    if (diagnostic.context) {
+      node.append(el("p", "pg-error-context", `Parser context: ${diagnostic.context}`));
+    }
+    if (diagnostic.notes?.length) {
+      const list = el("ul", "pg-message-list");
+      for (const note of diagnostic.notes) list.append(el("li", undefined, note));
+      node.append(list);
+    }
+    out.replaceChildren(node);
+    out.dataset.state = "error";
+    out.scrollTop = 0;
+    const plain = [
+      diagnostic.title,
+      diagnostic.location ?? "",
+      diagnostic.frame ? `\n${diagnostic.frame}` : "",
+      diagnostic.detail ? `\n${diagnostic.detail}` : "",
+      ...(diagnostic.notes ?? []).map((note) => `\n${note}`),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    lastResult = { text: plain, filename: null };
+    copyButton.disabled = false;
+    downloadButton.disabled = true;
+    setStatus("error", `Failed in ${elapsed} ms`);
+  }
+
+  // ---- Run + events ----------------------------------------------------------
 
   const run = () => {
-    if (!ready) return;
+    if (!ready || running || !engine) return;
+    running = true;
     runButton.disabled = true;
-    setStatus("running", "Parsing");
-    // Let the status paint before the synchronous parse.
+    setStatus("running", "Running…");
+    // Let the status paint before the synchronous wasm call.
     window.requestAnimationFrame(() => {
       const started = performance.now();
+      const action = activeAction;
+      const text = source.value;
+      const schemaText = schemaSource.value;
+      const elapsed = () => Math.max(1, Math.round(performance.now() - started));
       try {
-        const result = mode() === "schema" ? runSchema(source.value) : runPopulation(source.value);
-        out.textContent = result;
-        out.dataset.state = "ok";
-        const elapsed = Math.max(1, Math.round(performance.now() - started));
-        setStatus("ready", `Parsed in ${elapsed} ms`);
+        const result = execute(action, text, schemaText);
+        const ms = elapsed();
+        out.replaceChildren(result.node);
+        out.dataset.state = result.state;
+        out.scrollTop = 0;
+        lastResult = { text: result.copyText, filename: result.filename };
+        copyButton.disabled = false;
+        downloadButton.disabled = !result.filename;
+        setStatus(result.state === "error" ? "error" : "ok", result.summarize(ms));
       } catch (error) {
-        out.textContent = String(error);
-        out.dataset.state = "error";
-        setStatus("error", "Parse failed");
+        renderFailure(error, elapsed());
       } finally {
+        running = false;
         runButton.disabled = false;
       }
     });
   };
 
+  const applyExample = (example: Example, m: Mode) => {
+    source.value = example.source;
+    if (m === "p21") schemaSource.value = example.schema ?? "";
+    drafts[m] = { source: source.value, schema: schemaSource.value };
+  };
+
+  const switchMode = () => {
+    const next = mode();
+    if (next === activeMode) return;
+    drafts[activeMode] = { source: source.value, schema: schemaSource.value };
+    activeMode = next;
+    source.value = drafts[next].source;
+    schemaSource.value = drafts[next].schema;
+    activeAction = actionFor(next);
+    updateChrome();
+    resetOutput(
+      `Ready — press Run to ${RUN_VERBS[activeAction]}.`,
+      ready ? "Engine loaded" : "Loading engine…",
+    );
+  };
+
+  const onActionChange = () => {
+    const m = mode();
+    if (m !== activeMode) return;
+    const next = actionFor(m);
+    if (next === activeAction) return;
+    const previousWasExample = matchesExample(EXAMPLES[activeAction]);
+    activeAction = next;
+    if (previousWasExample) {
+      applyExample(EXAMPLES[next], m);
+      updateChrome();
+      resetOutput(
+        `Example loaded — press Run to ${RUN_VERBS[next]}.`,
+        ready ? "Example loaded" : "Loading engine…",
+      );
+    } else {
+      updateChrome();
+      resetOutput(
+        `Ready — press Run to ${RUN_VERBS[next]}.`,
+        ready ? "Engine loaded" : "Loading engine…",
+      );
+    }
+  };
+
+  const onSourceInput = () => {
+    drafts[activeMode] = { source: source.value, schema: schemaSource.value };
+    refreshExampleNote();
+  };
+
   runButton.addEventListener("click", run);
 
   exampleButton.addEventListener("click", () => {
-    source.value = EXAMPLES[mode()];
-    out.dataset.state = "ok";
-    out.textContent = "Example loaded — press Parse.";
-    setStatus(ready ? "ready" : "loading", ready ? "Engine loaded" : "Loading engine…");
+    applyExample(EXAMPLES[activeAction], activeMode);
+    refreshExampleNote();
+    resetOutput(
+      `Example loaded — press Run to ${RUN_VERBS[activeAction]}.`,
+      ready ? "Example loaded" : "Loading engine…",
+    );
     source.focus();
   });
 
-  document.querySelectorAll('input[name="mode"]').forEach((input) => {
-    input.addEventListener("change", updateModeLabel);
+  document.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach((input) => {
+    input.addEventListener("change", switchMode);
   });
+  document
+    .querySelectorAll<HTMLInputElement>('input[name="schema-action"], input[name="p21-action"]')
+    .forEach((input) => {
+      input.addEventListener("change", onActionChange);
+    });
+  source.addEventListener("input", onSourceInput);
+  schemaSource.addEventListener("input", onSourceInput);
 
   copyButton.addEventListener("click", async () => {
-    const text = out.textContent ?? "";
+    if (!lastResult) return;
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(lastResult.text);
     } catch {
       /* clipboard may be unavailable */
     }
@@ -198,20 +1111,38 @@ END-ISO-10303-21;`,
     }, 1600);
   });
 
-  source.addEventListener("keydown", (event) => {
+  downloadButton.addEventListener("click", () => {
+    if (!lastResult?.filename) return;
+    const { text, filename } = lastResult;
+    const type = filename.endsWith(".json") ? "application/json" : "text/plain";
+    const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  });
+
+  const handleEditorKeys = (event: KeyboardEvent, editor: HTMLTextAreaElement) => {
     if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
-      source.setRangeText("  ", source.selectionStart, source.selectionEnd, "end");
+      editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
     }
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
       run();
     }
-  });
+  };
+
+  source.addEventListener("keydown", (event) => handleEditorKeys(event, source));
+  schemaSource.addEventListener("keydown", (event) => handleEditorKeys(event, schemaSource));
 
   document.addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      if (event.target === source) return;
+      if (event.target === source || event.target === schemaSource) return;
       event.preventDefault();
       run();
     }
@@ -222,19 +1153,29 @@ END-ISO-10303-21;`,
     : "Ctrl ↵";
 
   const init = async () => {
+    activeMode = mode();
+    activeAction = actionFor(activeMode);
+    drafts.schema = { source: EXAMPLES.format.source, schema: "" };
+    drafts.p21 = { source: EXAMPLES.inventory.source, schema: EXAMPLES.inventory.schema ?? "" };
+    source.value = drafts.schema.source;
+    schemaSource.value = drafts.p21.schema;
+    updateChrome();
+    showPlaceholder(`Ready — press Run to ${RUN_VERBS[activeAction]}.`);
     setStatus("loading", "Loading engine…");
     try {
-      const mod = await import(/* @vite-ignore */ `${engineBase}expressir_rs.js`);
-      await mod.default(`${engineBase}expressir_rs_bg.wasm`);
+      const mod = (await import(/* @vite-ignore */ `${engineBase}expressir.js`)) as WasmModule;
+      await mod.default({ module_or_path: new URL("expressir_bg.wasm", engineBase) });
       engine = mod;
       ready = true;
       runButton.disabled = false;
-      out.dataset.state = "ok";
-      out.textContent = "Ready — press Parse.";
+      refreshExampleNote();
       setStatus("ready", "Engine loaded");
     } catch (error) {
+      const node = el("div", "pg-result-body pg-error");
+      node.append(el("p", "pg-error-title", "Wasm engine unavailable"));
+      node.append(el("p", "pg-error-detail", `The engine failed to load: ${errorMessage(error)}`));
+      out.replaceChildren(node);
       out.dataset.state = "error";
-      out.textContent = `The wasm engine failed to load: ${String(error)}`;
       setStatus("error", "Engine unavailable");
     }
   };
