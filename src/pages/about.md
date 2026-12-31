@@ -30,8 +30,10 @@ tooling, digital product passports and AI-assisted engineering.
   document envelope and the clause 8/10 configured binding.
 - **Interop exports** — JSON Schema 2020-12, OWL 2 Turtle, UML/XMI, EXPRESS-G SVG
   and XSD.
-- **One core, every language** — the Rust crate, Ruby gem with the CLI and LSP
-  server, Python wheels, TypeScript/wasm and a stable C ABI.
+- **One core, every language** — the Rust crate, Ruby gem with the CLI, LSP
+  server and stdio MCP server, Python wheels, TypeScript/wasm and a stable C
+  ABI, plus SARIF output with a GitHub Action and deterministic validation
+  receipts.
 
 ## Where to start
 

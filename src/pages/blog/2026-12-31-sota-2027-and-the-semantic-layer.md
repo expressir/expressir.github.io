@@ -135,3 +135,13 @@ in the [browser playground](https://www.expressir.org/playground/).
 If you are building agents, product-data pipelines or standards tooling on
 EXPRESS and STEP, we would like to hear what your layer needs next. Issues and
 pull requests are welcome on each repository.
+
+## Update (2026-12-31)
+
+After this post was published, four of the roadmap items above shipped the same
+day: the stdio MCP server (`expressir mcp`, 21 tools), SARIF 2.1.0 output with
+the composite GitHub Action, deterministic clause-cited validation receipts
+with optional Ed25519 signatures, and the Rust distribution artifacts (C ABI
+header, Dockerfile, Homebrew formula template). They landed in expressir 2.5.50
+and expressir-rs v2.5.36. Hosted validation and the DPP / ESPR profile remain
+on the roadmap.

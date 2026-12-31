@@ -36,7 +36,7 @@ TypeScript/wasm and C.
   </a>
   <a class="hub-card" href="https://github.com/expressir/expressir/tree/main/docs/_guides/cli" target="_blank" rel="noopener">
     <strong>CLI</strong>
-    <span>Formatting, validation, coverage, benchmarking and change management guides.</span>
+    <span>Formatting, validation, coverage, benchmarking and change management guides, plus the MCP server, GitHub Actions with SARIF, and validation receipts.</span>
   </a>
   <a class="hub-card" href="https://github.com/expressir/expressir/blob/main/docs/_guides/reference/lsp.adoc" target="_blank" rel="noopener">
     <strong>LSP</strong>

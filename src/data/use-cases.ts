@@ -18,7 +18,7 @@ export const useCases: UseCase[] = [
     icon: "spark",
     accent: "#66c4ab",
     summary:
-      "Deterministic, clause-cited schema and instance validation for AI agents and agent tools — with JSON Schema and OWL grounding, offline wasm execution, and an MCP server on the roadmap.",
+      "Deterministic, clause-cited schema and instance validation for AI agents and agent tools — a shipped stdio MCP server with 21 tools, JSON Schema and OWL grounding, and offline wasm execution.",
     audience:
       "AI platform teams, agent-tool authors, and engineering automation groups",
     related: ["developer-tools-and-lsp", "schema-ci-and-governance"],

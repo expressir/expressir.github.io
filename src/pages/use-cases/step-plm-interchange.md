@@ -66,6 +66,9 @@ rewrite.
   report that eengine produces, `expressir changes import-eengine` converts
   eengine comparison XML into EXPRESS Changes YAML, and registered divergences
   from strict standard readings are documented and pinned by specs.
+- **Agent and CI surfaces.** `expressir mcp` exposes parse, validation, compare,
+  interop and P28 tools to MCP clients over stdio; `expressir validate check
+  --format sarif` and `expressir receipt` cover CI.
 
 A Part 21 and Part 28 round trip:
 
@@ -97,11 +100,6 @@ expressir flatten ap242.exp --output ap242_lf.exp --longform_name ap242_lf
     <strong>AP242 Edition 5 watch</strong>
     <span class="roadmap-desc">Edition 4 was published in 2025; Edition 5 is in development. The engine tracks the published schemas as they land.</span>
     <span class="tag tag-coral">Watch</span>
-  </div>
-  <div class="roadmap-item">
-    <strong>MCP server</strong>
-    <span class="roadmap-desc">Agent-callable access to parse, validate and convert Part 21 and Part 28 data.</span>
-    <span class="tag tag-coral">Roadmap</span>
   </div>
 </div>
 

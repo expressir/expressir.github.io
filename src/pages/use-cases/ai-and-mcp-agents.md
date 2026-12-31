@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/UseCase.astro
 title: "AI and MCP agents"
-description: "Deterministic, clause-cited schema and instance validation for AI agents and agent tools: JSON Schema and OWL grounding, offline wasm execution, and an MCP server on the roadmap."
+description: "Deterministic, clause-cited schema and instance validation for AI agents and agent tools: a shipped stdio MCP server with 21 tools, JSON Schema and OWL grounding, and offline wasm execution."
 eyebrow: "Use case · AI & MCP agents"
 audience: "AI platform teams, agent-tool authors, and engineering automation groups"
 related: ["developer-tools-and-lsp", "schema-ci-and-governance"]
@@ -34,6 +34,15 @@ Expressir is the deterministic semantic layer under the agent: a Rust core that
 parses, checks, evaluates and validates EXPRESS (ISO 10303-11) and STEP
 (ISO 10303-21/28), available locally in Python, TypeScript/wasm, Ruby and Rust.
 
+- **A shipped MCP server.** `expressir mcp` (expressir 2.5.50) starts a Model
+  Context Protocol server over stdio with 21 deterministic, schema-grounded
+  tools — `parse_schema`, `check`, `format`, `validate_population`,
+  `validate_population_semantic`, `type_population`, `xref`, `compare`, `patch`,
+  `interop`, `evaluate`, `p28`, `remarks`, `session`, `schema_inventory`,
+  `coverage`, `concat_schema`, `flatten_schema`, `lsp_symbols`,
+  `lsp_inventory` and `lsp_rename_edits`. It speaks newline-delimited JSON-RPC
+  2.0 (`2025-03-26`), writes only protocol messages to stdout, and makes no
+  network access.
 - **Clause-cited diagnostics.** `expressir validate check` — and the Python
   `expressir.check()` and TypeScript `check()` APIs — run static semantic checks
   where every note carries a stable id, a severity, and the ISO 10303-11 clause it
@@ -77,14 +86,55 @@ expressir export-json-schema schema.exp -o schema.json
 expressir export-owl schema.exp -o schema.ttl
 ```
 
+## Set up the MCP server
+
+Install the Ruby gem, then point any MCP client at the stdio command:
+
+```sh
+gem install expressir
+```
+
+```json
+{
+  "mcpServers": {
+    "expressir": {
+      "command": "expressir",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+The server implements `initialize`, `ping`, `tools/list` and `tools/call`.
+Every tool returns a JSON object as the text of its single content block; tool
+input and engine failures return `isError: true` with the message. Tool
+highlights:
+
+- **Clause-cited `check`** — the semantic checker (eeng check-p11 notes,
+  expression type checks and 1994/2004 dialect diagnostics); every finding
+  carries a stable id, severity and ISO 10303-11 clause.
+- **`evaluate`** — expressions, builtin calls, schema functions, WHERE-rule
+  checks and population checks.
+- **`validate_population` / `validate_population_semantic` / `type_population`**
+  — clause 12 exchange-structure validation, WHERE/UNIQUE/global rules, and
+  9.2.5 instance typing.
+- **`interop` and `p28`** — JSON Schema, OWL, XSD, EXPRESS-G SVG and XMI
+  renderings; ISO 10303-28 XSD derivation, uos emit/parse and document parse.
+- **`session`** — incremental edit sessions (`new`, `apply_edit`, `wire`,
+  `close`, `list`), plus stateless `edit`.
+- **`compare` / `patch`, `remarks`, `schema_inventory`, `coverage`,
+  `concat_schema`, `flatten_schema`** — diff and change classification, remark
+  scanning, inventories and longform flattening.
+- **`lsp_symbols` / `lsp_inventory` / `lsp_rename_edits`** — the LSP document
+  engines for editors and schema browsers.
+
+The server runs locally over stdio in the Ruby gem; it is not a hosted service
+and never opens a network connection. Tools use the native `expressir-core`
+extension when it is available and fall back to the Ruby engine otherwise.
+
 ## Roadmap
 
 <div class="roadmap-list">
-  <div class="roadmap-item">
-    <strong>MCP server</strong>
-    <span class="roadmap-desc">A Model Context Protocol server exposing Expressir's parse, check, evaluate, export and validate operations as agent tools.</span>
-    <span class="tag tag-coral">Roadmap</span>
-  </div>
   <div class="roadmap-item">
     <strong>Hosted validation</strong>
     <span class="roadmap-desc">A managed endpoint for the same deterministic checks, for teams that cannot ship a local runtime.</span>
@@ -92,11 +142,14 @@ expressir export-owl schema.exp -o schema.ttl
   </div>
 </div>
 
-The MCP server is **not shipped**. Everything in the section above runs today
-through the CLI, the libraries and the browser playground.
+Hosted validation is the only item still on the roadmap; the MCP server ships
+in expressir 2.5.50 and everything in the section above runs today through the
+CLI, the libraries, the MCP server and the browser playground.
 
 ## Proof and receipts
 
+- **21** MCP tools over stdio (expressir 2.5.50), backed by the same engine and
+  wire JSON as the CLI and the bindings.
 - **0.26 s** incremental edit + wire against **~3.6 s** for a full 136-file SRL
   parse/normalize/extract pipeline (2026-12-31 receipt).
 - **55.8×** faster remark attachment: 541 ms → 9.7 ms.
@@ -109,5 +162,6 @@ through the CLI, the libraries and the browser playground.
 ## Related SDKs
 
 - [SDKs and install](/sdk/) — CLI, Ruby, Rust, Python, TypeScript/wasm, LSP, C ABI
+- [MCP server](/sdk/#mcp) — `expressir mcp`, 21 stdio tools
 - [TypeScript/wasm runtime](/sdk/#typescript) and [Python runtime](/sdk/#python)
 - [Try the playground](/playground/) — the wasm engine in your browser

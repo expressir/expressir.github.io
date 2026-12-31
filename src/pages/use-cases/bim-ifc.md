@@ -56,6 +56,9 @@ information only — not geometry.
   EXPRESS-G SVG exports are available from the same schema model.
 - **Editor tooling.** `expressir-lsp` gives editors diagnostics, navigation,
   rename, formatting and call hierarchy over EXPRESS schemas.
+- **Agent and CI surfaces.** `expressir mcp` exposes parse, check, format,
+  export and population-validation tools to MCP clients over stdio;
+  `expressir validate check --format sarif` and `expressir receipt` cover CI.
 
 A schema check and population validation in Python:
 
@@ -90,11 +93,6 @@ const findings = check(wire, "2004");
     <strong>IDS 1.0 and 2.0 watch</strong>
     <span class="roadmap-desc">IDS 1.0 is the official information-delivery standard, with 1.1 and 2.0 on the buildingSMART roadmap. Expressir provides the schema semantics; an IDS checker is not packaged today.</span>
     <span class="tag tag-coral">Watch</span>
-  </div>
-  <div class="roadmap-item">
-    <strong>MCP server</strong>
-    <span class="roadmap-desc">Agent-callable access to parse, check and export operations for BIM tooling.</span>
-    <span class="tag tag-coral">Roadmap</span>
   </div>
 </div>
 
