@@ -209,7 +209,7 @@ describe("Information architecture: new routes and pages", () => {
       "/why/",
       "/standards/",
       "/guide/",
-      "/blog/2026-12-31-sota-2027-and-the-semantic-layer/",
+      "/blog/2026-12-31-expressir-in-2027-the-semantic-layer-and-programme/",
     ]) {
       assert.ok(routes.has(route), `missing page for ${route}`);
     }
@@ -309,10 +309,10 @@ describe("Information architecture: internal links", () => {
   });
 });
 
-describe("Information architecture: launch positioning post", () => {
-  const POST = "src/pages/blog/2026-12-31-sota-2027-and-the-semantic-layer.md";
+describe("Information architecture: 2027 New Year post", () => {
+  const POST = "src/pages/blog/2026-12-31-expressir-in-2027-the-semantic-layer-and-programme.md";
 
-  it("exists with the blog frontmatter and a 700–1100 word body", () => {
+  it("exists with the blog frontmatter and a 1200–2500 word body", () => {
     const source = read(POST);
     assert.match(source, /^---\nlayout: \.\.\/\.\.\/layouts\/BlogPost\.astro\n/);
     assert.match(source, /^title: ".+"$/m);
@@ -323,10 +323,10 @@ describe("Information architecture: launch positioning post", () => {
     const body = source.split("---").slice(2).join("---");
     const plain = body.replace(/\]\([^)]*\)/g, "]");
     const words = plain.split(/\s+/).filter(Boolean).length;
-    assert.ok(words >= 700 && words <= 1100, `post is ${words} words (expected 700–1100)`);
+    assert.ok(words >= 1200 && words <= 2500, `post is ${words} words (expected 1200–2500)`);
   });
 
-  it("cites the 2027 context and marks roadmap items", () => {
+  it("cites the 2027 context and names the programme items", () => {
     const source = read(POST);
     assert.match(source, /iso\.org\/standard\/38047\.html/);
     assert.match(source, /iso\.org\/standard\/63141\.html/);
@@ -337,22 +337,40 @@ describe("Information architecture: launch positioning post", () => {
     assert.match(source, /eengine-releases/);
     assert.match(source, /stepcode\/stepcode/);
     assert.match(source, /information-delivery-specification-ids/);
-    assert.match(source, /MCP server — roadmap/);
+    assert.match(source, /Hosted and CI validation/);
+    assert.match(source, /DPP and ESPR profile/);
+    assert.match(source, /expressir\/expressir#968/);
     assert.match(source, /not a geometry kernel/);
   });
 
-  it("appends the same-day shipped update without altering the original text", () => {
+  it("records the turn-of-year shipped surfaces in the 2026 review", () => {
     const source = read(POST);
-    assert.match(source, /^## Update \(2026-12-31\)$/m);
+    assert.match(source, /^## The 2027 programme$/m);
+    assert.match(source, /^## Boundaries$/m);
+    assert.match(source, /^## Thank you$/m);
     assert.match(source, /expressir mcp/);
+    assert.match(source, /21 deterministic, schema-grounded tools/);
     assert.match(source, /SARIF 2\.1\.0/);
     assert.match(source, /validation receipts/);
     assert.match(source, /expressir 2\.5\.50/);
     assert.match(source, /expressir-rs v2\.5\.36/);
     assert.ok(
-      source.indexOf("## Update (2026-12-31)") > source.indexOf("## Try it today"),
-      "update section should be appended after the original post",
+      source.indexOf("## The 2027 programme") > source.indexOf("## The year 2026"),
+      "the 2027 programme should follow the 2026 review",
     );
+  });
+
+  it("keeps the retired positioning term out of the post and site copy", () => {
+    const post = read(POST);
+    assert.doesNotMatch(post, /\bsota\b/i);
+    for (const file of walk(join(ROOT, "src")).filter((f) => /\.(astro|md|ts)$/.test(f))) {
+      const text = readFileSync(file, "utf8");
+      assert.doesNotMatch(
+        text,
+        /\bsota\b/i,
+        `${relative(ROOT, file)} still carries the retired positioning term`,
+      );
+    }
   });
 });
 

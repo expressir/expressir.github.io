@@ -9,6 +9,10 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 // as a redirect to the launch post instead of 404ing.
 const postRedirects = {
   "/blog/2026-12-29-expressir-org-and-website": "/blog/2026-12-29-introducing-expressir/",
+  // The New Year post was retitled and its slug changed. The old URL stays
+  // live as a redirect to the current page instead of 404ing.
+  "/blog/2026-12-31-sota-2027-and-the-semantic-layer":
+    "/blog/2026-12-31-expressir-in-2027-the-semantic-layer-and-programme/",
 };
 
 export default defineConfig({
