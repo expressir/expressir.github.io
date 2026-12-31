@@ -43,6 +43,8 @@ tooling, digital product passports and AI-assisted engineering.
 - [Standards and conformance](/standards/) — what is covered and how it is proven.
 - [Docs](/guide/) — getting started, architecture and the Part 21 guide.
 - [Playground](/playground/) — the engine running in your browser.
+- [Browser validator](/validate/) — check schemas and Part 21 populations offline, with deterministic receipts.
+- [MCP server](/mcp/) — `expressir mcp`, the 21-tool stdio server for agent hosts.
 
 ## The name and logo
 

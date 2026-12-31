@@ -44,7 +44,11 @@ their own conventions, and the answers are hard to run in CI.
   Ed25519 signature; `expressir verify-receipt receipt.json` re-checks the
   `receipt_digest`, file hashes and findings offline, and
   `--verify-signature --key public.pem` requires and verifies the signature.
-  Receipts are byte-identical for the same inputs with `--no-timestamp`.
+  Receipts are byte-identical for the same inputs with `--no-timestamp`. The
+  [browser validator](/validate/) runs the same wasm engine client-side —
+  schema checker findings, Part 21 validation and typing, and a deterministic
+  canonical JSON receipt with SHA-256 content digests that can be generated,
+  downloaded and re-verified offline; Ed25519 signing stays in the CLI.
 - **Semantic compare and patch.** `expressir compare BASE REVISED` emits the
   `schema.changes` interchange report and can derive a `PATCH_SCHEMA` from the same
   diff; `expressir patch BASE PATCH` applies it. Modified declarations carry a
@@ -127,8 +131,9 @@ manifest routes to the unified workspace receipt and exits 1 on errors.
   </div>
 </div>
 
-Hosted validation is the only roadmap item; the commands, SARIF output, GitHub
-Action, receipts and the `expressir mcp` server ship today.
+Hosted validation (a managed CI service) is the only roadmap item; the
+commands, SARIF output, GitHub Action, receipts, the `expressir mcp` server and
+the client-side [browser validator](/validate/) ship today.
 
 ## Proof and receipts
 
@@ -151,6 +156,7 @@ Action, receipts and the `expressir mcp` server ship today.
 
 - [Ruby gem and CLI](/sdk/#ruby) — `expressir`, `expressir-lsp`
 - [GitHub Action & SARIF](/sdk/#ci) and [validation receipts](/sdk/#receipts)
+- [Browser validator](/validate/) and [MCP server](/mcp/)
 - [Rust crate](/sdk/#rust) and [C ABI](/sdk/#c-abi)
 - [Command-line reference](/guide/) and the
   [toolchain mapping](https://github.com/expressir/expressir/blob/main/docs/_guides/compat/toolchain.adoc)

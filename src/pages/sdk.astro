@@ -165,6 +165,24 @@ const surfaces = [
     ],
     links: [{ label: "Open the playground", href: "/playground/" }],
   },
+  {
+    id: "validate",
+    name: "Browser validator",
+    kind: "wasm · receipts · no install",
+    cube: "#66c4ab",
+    desc: "Check an EXPRESS schema and validate an ISO 10303-21 population with the wasm engine, then generate a deterministic canonical JSON receipt with SHA-256 content digests — or load a receipt and re-verify it against the current inputs. Nothing is uploaded; signing stays in the CLI.",
+    install: "",
+    features: [
+      "Schema checker findings plus Part 21 keyword, semantic and typing results",
+      "Canonical JSON receipt: sorted keys, schema and population SHA-256 + byte length, summary counts, receipt_digest",
+      "Generate, copy and download expressir-receipt.json; load or paste a receipt to verify it",
+      "Offline in the browser tab — same engine, no keys, no server",
+    ],
+    links: [
+      { label: "Open the validator", href: "/validate/" },
+      { label: "CLI receipts guide", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc" },
+    ],
+  },
 ];
 
 const matrix = [
@@ -280,6 +298,10 @@ const matrix = [
             <li>Deterministic output for the same input; native expressir-core or Ruby engine lane</li>
           </ul>
           <div class="project-links">
+            <a href="/mcp/" class="chip-link">
+              MCP server page
+              <Icon name="arrow-right" size={13} />
+            </a>
             <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc" class="chip-link" target="_blank" rel="noopener">
               MCP guide
               <Icon name="arrow-up-right" size={13} />
@@ -348,6 +370,10 @@ const matrix = [
             <li>File receipts exit 0 once written (gate on verify-receipt or summary.ok); manifest receipts exit 1 on errors</li>
           </ul>
           <div class="project-links">
+            <a href="/validate/" class="chip-link">
+              Browser validator
+              <Icon name="arrow-right" size={13} />
+            </a>
             <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc" class="chip-link" target="_blank" rel="noopener">
               Receipts guide
               <Icon name="arrow-up-right" size={13} />

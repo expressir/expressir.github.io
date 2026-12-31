@@ -100,6 +100,7 @@ const ciSurfaces = [
     body: "For EXPRESS files, expressir receipt writes canonical JSON recording the tool and grammar digests, each finding's ISO 10303-11 clause, and the SHA-256 digest and byte count of every input file. --no-timestamp makes identical inputs produce byte-identical receipts; --sign adds an Ed25519 signature; expressir verify-receipt re-checks the receipt digest, file hashes and findings offline. A YAML workspace manifest routes to the unified workspace receipt for schemas, datasets and mappings.",
     code: "expressir receipt --no-timestamp --sign private.pem -o receipt.json schema.exp",
     links: [
+      { label: "Browser validator", href: "/validate/" },
       { label: "Validation receipts guide", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc" },
       { label: "CI & governance use case", href: "/use-cases/schema-ci-and-governance/" },
     ],
@@ -109,6 +110,7 @@ const ciSurfaces = [
     body: "expressir mcp exposes 21 deterministic, schema-grounded tools over newline-delimited JSON-RPC 2.0 on stdio: the parser, clause-cited checker, formatter, population validator and typer, evaluator, interop and P28 writers, comparer and patcher, remark scanner, incremental session and LSP document engines. The server writes only protocol messages to stdout and performs no network access.",
     code: "expressir mcp",
     links: [
+      { label: "Expressir MCP server page", href: "/mcp/" },
       { label: "MCP server guide", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc" },
       { label: "AI & MCP use case", href: "/use-cases/ai-and-mcp-agents/" },
     ],
@@ -123,7 +125,7 @@ const roadmap = [
   },
   {
     title: "Hosted validation",
-    desc: "A managed endpoint for deterministic schema and population checks and receipts, beyond the shipped local CLI, SARIF output, GitHub Action and signed receipts.",
+    desc: "A managed endpoint for deterministic schema and population checks and receipts, beyond the shipped local CLI, SARIF output, GitHub Action, signed receipts and client-side browser validator.",
     tag: "Roadmap",
   },
   {
@@ -451,12 +453,12 @@ const roadmap = [
         </p>
       </div>
       <div class="hero-actions">
-        <a href="/playground/" class="btn btn-primary">
-          Try the playground
+        <a href="/validate/" class="btn btn-primary">
+          Open the validator
           <Icon name="arrow-right" size={16} class="arrow" />
         </a>
-        <a href="/sdk/" class="btn btn-secondary">SDKs &amp; install</a>
-        <a href="/why/" class="btn btn-ghost">Why Expressir</a>
+        <a href="/playground/" class="btn btn-secondary">Try the playground</a>
+        <a href="/sdk/" class="btn btn-ghost">SDKs &amp; install</a>
       </div>
     </section>
   </div>

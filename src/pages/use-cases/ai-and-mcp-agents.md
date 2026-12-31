@@ -42,7 +42,8 @@ parses, checks, evaluates and validates EXPRESS (ISO 10303-11) and STEP
   `coverage`, `concat_schema`, `flatten_schema`, `lsp_symbols`,
   `lsp_inventory` and `lsp_rename_edits`. It speaks newline-delimited JSON-RPC
   2.0 (`2025-03-26`), writes only protocol messages to stdout, and makes no
-  network access.
+  network access. The [MCP server page](/mcp/) lists every tool by domain and
+  walks through an agent workflow.
 - **Clause-cited diagnostics.** `expressir validate check` — and the Python
   `expressir.check()` and TypeScript `check()` APIs — run static semantic checks
   where every note carries a stable id, a severity, and the ISO 10303-11 clause it
@@ -142,9 +143,11 @@ extension when it is available and fall back to the Ruby engine otherwise.
   </div>
 </div>
 
-Hosted validation is the only item still on the roadmap; the MCP server ships
-in expressir 2.5.50 and everything in the section above runs today through the
-CLI, the libraries, the MCP server and the browser playground.
+Hosted validation — a managed endpoint — is the only item still on the
+roadmap. The MCP server ships in expressir 2.5.50 and everything in the
+section above runs today through the CLI, the libraries, the MCP server, the
+browser playground and the [browser validator](/validate/), which runs the same
+wasm engine client-side.
 
 ## Proof and receipts
 
@@ -162,6 +165,7 @@ CLI, the libraries, the MCP server and the browser playground.
 ## Related SDKs
 
 - [SDKs and install](/sdk/) — CLI, Ruby, Rust, Python, TypeScript/wasm, LSP, C ABI
-- [MCP server](/sdk/#mcp) — `expressir mcp`, 21 stdio tools
+- [MCP server page](/mcp/) and [MCP server card](/sdk/#mcp) — `expressir mcp`, 21 stdio tools, config and workflow
 - [TypeScript/wasm runtime](/sdk/#typescript) and [Python runtime](/sdk/#python)
 - [Try the playground](/playground/) — the wasm engine in your browser
+- [Browser validator](/validate/) — check schemas and Part 21 populations offline, with deterministic receipts

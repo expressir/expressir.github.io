@@ -26,7 +26,7 @@ const trustSignals = [
   {
     value: "wasm",
     label: "Browser playground",
-    desc: "The same Rust core compiled to wasm: parse, format, check, export JSON Schema/OWL, validate Part 21 — offline.",
+    desc: "The same Rust core compiled to wasm: parse, format, check, export JSON Schema/OWL, validate Part 21 and generate receipts — offline.",
   },
 ];
 
@@ -50,6 +50,16 @@ const explore = [
     href: "/use-cases/",
     title: "Use cases",
     desc: "Six entry points: agents, schema CI, PLM interchange, DPP, BIM/IFC, dev tools.",
+  },
+  {
+    href: "/validate/",
+    title: "Browser validator",
+    desc: "Check a schema and Part 21 population in the wasm engine, and generate a deterministic SHA-256 receipt.",
+  },
+  {
+    href: "/mcp/",
+    title: "MCP server",
+    desc: "21 deterministic, schema-grounded tools over stdio for agent hosts, IDEs and chat tools.",
   },
 ];
 ---
