@@ -1,0 +1,285 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+
+const differentiators = [
+  {
+    icon: "core",
+    title: "The open, independent semantic platform",
+    body: "Expressir is the only independent, open, multi-language semantic platform for EXPRESS (ISO 10303-11) and STEP (ISO 10303-21/28). It is not tied to a CAD vendor, a file translator or a closed validator — it is infrastructure any tool can embed.",
+  },
+  {
+    icon: "shield-check",
+    title: "Clause-cited semantics",
+    body: "Checks and evaluations cite the clause they enforce. The checker's notes carry stable ids and ISO 10303-11 clauses; the validator works in clause 12 order; the evaluator implements clauses 12–16; where a legacy tool and the standard disagree, the standard wins and the divergence is classified.",
+  },
+  {
+    icon: "grammar",
+    title: "Format breadth",
+    body: "One model feeds every normative representation: EXPRESS, Part 21, Part 28 XML (default and configured bindings), XSD, JSON Schema 2020-12, OWL 2 Turtle, UML/XMI, EXPRESS-G SVG, SHTOLO longform and MIM mappings — no glue code per format.",
+  },
+  {
+    icon: "core",
+    title: "Cross-language parity",
+    body: "Ruby, Rust, Python, TypeScript/wasm and C ride one Rust core and exchange the same model-hash wire JSON. A schema parsed in one language is byte-identical data in the next; nobody reimplements EXPRESS.",
+  },
+  {
+    icon: "incremental",
+    title: "Deterministic and embeddable",
+    body: "The engine runs natively, in-process, offline and in the browser. Outputs are deterministic: the same input produces the same wire, the same findings and the same receipts on every runtime.",
+  },
+  {
+    icon: "check",
+    title: "CI-grade guarantees",
+    body: "Compiled PARG grammar artifacts, a frozen conformance corpus, mutation-tested built-in coverage, registered divergences and a cross-implementation scoreboard back every claim with a pinned test.",
+  },
+];
+
+const receipts = [
+  {
+    value: "0.26 s",
+    label: "Incremental edit + wire",
+    desc: "versus ~3.6 s for a full 136-file SRL parse/normalize/extract pipeline (2026-12-31).",
+  },
+  {
+    value: "55.8×",
+    label: "Faster remark attach",
+    desc: "541 ms → 9.7 ms, with 3.7× smaller arena memory for the same work.",
+  },
+  {
+    value: "12",
+    label: "Ruby platform gems",
+    desc: "Ruby 3.2–4.1 on Linux, macOS and Windows — plus Python, npm, Rust, wasm and a 59-function C ABI.",
+  },
+  {
+    value: "0.34 s",
+    label: "LSP edit latency",
+    desc: "0.48 s → 0.34 s on the 600-entity fixture through the incremental fast lane.",
+  },
+];
+
+const comparisons = [
+  {
+    name: "eengine (Express Engine)",
+    kind: "Legacy reference toolchain",
+    does: "EXPRESS (Part 11) parser/interpreter and Part 21 tooling from the Express Language Foundation, written in Common Lisp; the long-standing reference for schema operations, comparisons and cross-references.",
+    relation:
+      "Expressir is differential-tested against eengine, imports eengine comparison XML into EXPRESS Changes YAML, and emits the same schema.changes interchange report. eengine remains the legacy reference; Expressir brings the same operations to one embeddable core in every language.",
+    href: "https://github.com/expresslang/eengine-releases",
+    label: "expresslang/eengine-releases",
+  },
+  {
+    name: "STEPcode",
+    kind: "Open-source STEP/EXPRESS toolkit",
+    does: "The C++ implementation of ISO 10303-11 EXPRESS and ISO 10303-21: an EXPRESS schema parser, generated C++ class libraries, and Part 21 readers and writers.",
+    relation:
+      "A sibling open-source implementation in C++. Expressir complements it with a single cross-language Rust core, clause-cited checking and evaluation, Part 28 XML and bindings for Ruby, Python, TypeScript/wasm and C.",
+    href: "https://github.com/stepcode/stepcode",
+    label: "stepcode/stepcode",
+  },
+  {
+    name: "OCCT (Open CASCADE Technology)",
+    kind: "Open-source geometry kernel",
+    does: "3D CAD modelling, geometry and topology, with STEP read/write translators for geometric data.",
+    relation:
+      "A geometry kernel, not a schema engine. Expressir is not a geometry kernel: it validates the EXPRESS schemas and Part 21/28 populations that travel with the geometry, and complements OCCT rather than replacing it.",
+    href: "https://www.opencascade.com/",
+    label: "opencascade.com",
+  },
+  {
+    name: "ODA (Open Design Alliance)",
+    kind: "CAD interoperability SDK",
+    does: "SDKs for CAD data access, translation and visualization, including STEP/IFC support.",
+    relation:
+      "Geometry and CAD interoperability. Expressir is the open, standards-grade EXPRESS/STEP semantic layer that can sit beside an SDK — or ground an AI agent — without licensing a CAD kernel.",
+    href: "https://www.opendesign.com/",
+    label: "opendesign.com",
+  },
+  {
+    name: "CADIQ (ITI)",
+    kind: "Commercial CAD model QA",
+    does: "CAD model and derivative validation — geometry, PMI, assembly structure, revision comparison and product data quality.",
+    relation:
+      "Model-level geometric and semantic CAD QA. Expressir covers the open schema and population semantics underneath that data; it does not compare CAD models or check geometry.",
+    href: "https://www.iti-global.com/cad-cam-cae-solutions/product-data-quality/",
+    label: "iti-global.com",
+  },
+  {
+    name: "buildingSMART validators",
+    kind: "openBIM standards and validation",
+    does: "IFC schemas and the Information Delivery Specification (IDS), plus reference validation tooling for IFC models.",
+    relation:
+      "Expressir parses, checks and exports EXPRESS-based IFC schemas (the OWL exporter generalizes the ifcOWL lineage) and validates ISO 10303-21-based data. IDS checking and geometry validation belong to buildingSMART tooling; IDS itself covers alphanumeric information only.",
+    href: "https://www.buildingsmart.org/standards/bsi-standards/industry-foundation-classes/",
+    label: "buildingsmart.org",
+  },
+  {
+    name: "Solibri",
+    kind: "Commercial BIM model checker",
+    does: "Model checking, rule verification and coordination for BIM workflows.",
+    relation:
+      "Model-level checking. Expressir is schema-level semantic infrastructure: it validates the schema and exchange structures a BIM tool consumes and exports, not the building model itself.",
+    href: "https://www.solibri.com/",
+    label: "solibri.com",
+  },
+];
+---
+<Base
+  title="Why Expressir — the open semantic layer for EXPRESS and STEP"
+  description="Why Expressir: the open, independent, multi-language EXPRESS/STEP semantic platform — clause-cited semantics, format breadth, cross-language parity, performance receipts, honest boundaries and how it relates to eengine, STEPcode, OCCT, ODA, CADIQ and buildingSMART."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Why Expressir</p>
+      <h1 class="page-title">The semantic trust layer for<br /><em class="hero-title-accent">EXPRESS and STEP.</em></h1>
+      <p class="page-lede">
+        Expressir is the only independent, open, multi-language semantic platform for
+        EXPRESS (ISO 10303-11) and STEP (ISO 10303-21/28): clause-cited validation and
+        evaluation, every normative interchange format, deterministic results and
+        cross-language parity — from one embeddable Rust core.
+      </p>
+      <div class="hero-actions">
+        <a href="/sdk/" class="btn btn-primary">
+          SDKs &amp; install
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/standards/" class="btn btn-secondary">Standards coverage</a>
+        <a href="/use-cases/" class="btn btn-ghost">Use cases</a>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="diff-title" style="margin-top: 0">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>What sets it apart</p>
+        <h2 id="diff-title" class="section-title">Six reasons it exists</h2>
+        <p class="section-desc">
+          The EXPRESS ecosystem already has parsers. What it did not have is one
+          deterministic, open semantic layer that every language and every tool can share.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        {differentiators.map((item) => (
+          <div class="pillar">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="receipts-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Receipts</p>
+        <h2 id="receipts-title" class="section-title">Measured, not asserted</h2>
+        <p class="section-desc">
+          Performance receipts recorded on 2026-12-31; conformance gates pinned by the
+          corpus and scoreboard.
+        </p>
+      </header>
+
+      <div class="trust-strip">
+        {receipts.map((item) => (
+          <div class="trust-item">
+            <span class="trust-value">{item.value}</span>
+            <span class="trust-label">{item.label}</span>
+            <p class="trust-desc">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="compare-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Comparison</p>
+        <h2 id="compare-title" class="section-title">How Expressir relates to other tools</h2>
+        <p class="section-desc">
+          Neutral framing: Expressir complements the tools it is compared with. It is a
+          semantic engine, not a geometry kernel or a model checker.
+        </p>
+      </header>
+
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">What it does</th>
+              <th scope="col">How Expressir relates</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparisons.map((item) => (
+              <tr>
+                <th scope="row">
+                  <a href={item.href} target="_blank" rel="noopener">{item.name}</a>
+                  <span class="cmp-kind">{item.kind}</span>
+                </th>
+                <td>{item.does}</td>
+                <td>{item.relation}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="qs-note">
+        External links go to the official project or company sites. Expressir does not
+        include or redistribute these tools.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="boundaries-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Boundaries</p>
+        <h2 id="boundaries-title" class="section-title">What Expressir is not</h2>
+        <p class="section-desc">
+          Clear edges make the engine easier to trust.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>Not a geometry kernel</h3>
+          <p>
+            Expressir does not model, tessellate, render or compare geometry. It is the
+            semantic layer for the schemas and exchange structures that carry it.
+          </p>
+        </div>
+        <div class="pillar">
+          <h3>Not an IDS or model checker</h3>
+          <p>
+            It does not coordinate BIM models or check geometry against IDS requirements;
+            IDS covers alphanumeric information only, and model checking belongs to
+            dedicated validators.
+          </p>
+        </div>
+        <div class="pillar">
+          <h3>Not a certification body</h3>
+          <p>
+            Expressir validates data against EXPRESS schemas and emits interchange
+            formats. It makes no regulatory or certification claims.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-label="Next steps">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Next step</p>
+        <h2>See what is covered, then run it</h2>
+        <p>
+          The standards page lists exactly what is implemented and what is on the roadmap.
+          The SDK page has real install snippets for every surface.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="/standards/" class="btn btn-primary">
+          Standards &amp; conformance
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/sdk/" class="btn btn-secondary">SDKs &amp; install</a>
+        <a href="/playground/" class="btn btn-ghost">Playground</a>
+      </div>
+    </section>
+  </div>
+</Base>

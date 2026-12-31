@@ -1,17 +1,21 @@
 ---
-import { softwareNavItems } from "../data/projects";
 import Search from "./Search.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import Icon from "./Icon.astro";
-import Cube from "./Cube.astro";
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const isGuide = path === "/guide" || path.startsWith("/guide/");
-const introActive = path === "/guide/getting-started";
-const docsActive = isGuide && !introActive;
-const playgroundActive = path === "/playground";
-const blogActive = path === "/blog" || path.startsWith("/blog/");
-const aboutActive = path === "/about";
+const isUnder = (base: string) => path === base || path.startsWith(`${base}/`);
+
+const navItems = [
+  { href: "/", label: "Home", active: path === "/" },
+  { href: "/use-cases/", label: "Use cases", active: isUnder("/use-cases") },
+  { href: "/sdk/", label: "SDKs", active: isUnder("/sdk") },
+  { href: "/standards/", label: "Standards", active: isUnder("/standards") },
+  { href: "/guide/", label: "Docs", active: isUnder("/guide") },
+  { href: "/playground/", label: "Playground", active: isUnder("/playground") },
+  { href: "/blog/", label: "Blog", active: isUnder("/blog") },
+  { href: "/about/", label: "About", active: isUnder("/about") },
+];
 ---
 <header class="site-header">
   <nav class="site-nav wrap" aria-label="Main navigation">
@@ -34,41 +38,15 @@ const aboutActive = path === "/about";
 
     <div id="site-menu" class="site-menu">
       <div class="nav-links">
-        <a href="/guide/getting-started/" class:list={["nav-link", { active: introActive }]} aria-current={introActive ? "page" : undefined}>Getting started</a>
-
-        <div id="software-dropdown" class="nav-dropdown">
-          <button
-            id="software-toggle"
-            type="button"
-            class="nav-dropdown-toggle"
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-controls="software-menu"
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={["nav-link", { active: item.active }]}
+            aria-current={item.active ? "page" : undefined}
           >
-            Software
-            <Icon name="chevron-down" size={13} />
-          </button>
-          <div id="software-menu" class="nav-dropdown-panel" role="menu" aria-label="Software">
-            {softwareNavItems.map((item) => (
-              <a
-                href={item.link}
-                class="dropdown-item"
-                role="menuitem"
-                target="_blank"
-                rel="noopener"
-              >
-                <Cube color={item.cube} size={16} />
-                <span class="dropdown-name">{item.text}</span>
-                <span class="dropdown-meta">{item.runtime}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <a href="/guide/" class:list={["nav-link", { active: docsActive }]} aria-current={docsActive ? "page" : undefined}>Guide</a>
-        <a href="/playground/" class:list={["nav-link", { active: playgroundActive }]} aria-current={playgroundActive ? "page" : undefined}>Playground</a>
-        <a href="/blog/" class:list={["nav-link", { active: blogActive }]} aria-current={blogActive ? "page" : undefined}>Blog</a>
-        <a href="/about/" class:list={["nav-link", { active: aboutActive }]} aria-current={aboutActive ? "page" : undefined}>About</a>
+            {item.label}
+          </a>
+        ))}
       </div>
 
       <div class="nav-tools">
@@ -93,101 +71,31 @@ const aboutActive = path === "/about";
   (() => {
     const menuToggle = document.getElementById('menu-toggle');
     const menu = document.getElementById('site-menu');
-    const dropdown = document.getElementById('software-dropdown');
-    const dropdownToggle = document.getElementById('software-toggle');
-    if (!menuToggle || !menu || !dropdown || !dropdownToggle) return;
+    if (!menuToggle || !menu) return;
 
     const closeMenu = () => {
       menu.classList.remove('open');
       menuToggle.setAttribute('aria-expanded', 'false');
     };
 
-    const closeDropdown = (returnFocus = false) => {
-      if (!dropdown.classList.contains('open')) return;
-      dropdown.classList.remove('open');
-      dropdownToggle.setAttribute('aria-expanded', 'false');
-      if (returnFocus) dropdownToggle.focus();
-    };
-
     menuToggle.addEventListener('click', () => {
       const open = menu.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', String(open));
-      if (!open) closeDropdown();
     });
 
     menu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        closeDropdown();
-        closeMenu();
-      });
+      link.addEventListener('click', closeMenu);
     });
 
     // The search button lives inside the mobile menu; close the menu when
     // the modal opens so the two overlays do not stack.
     document.getElementById('search-open')?.addEventListener('click', closeMenu);
 
-    const dropdownItems = Array.from(document.querySelectorAll('#software-menu a'));
-
-    const setDropdown = (open) => {
-      dropdown.classList.toggle('open', open);
-      dropdownToggle.setAttribute('aria-expanded', String(open));
-    };
-
-    const focusDropdownItem = (index) => {
-      if (!dropdownItems.length) return;
-      const item = dropdownItems[(index + dropdownItems.length) % dropdownItems.length];
-      item.focus();
-    };
-
-    dropdownToggle.addEventListener('click', () => {
-      setDropdown(!dropdown.classList.contains('open'));
-    });
-
-    dropdownToggle.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        setDropdown(true);
-        focusDropdownItem(event.key === 'ArrowDown' ? 0 : dropdownItems.length - 1);
-      }
-    });
-
-    dropdownItems.forEach((item, index) => {
-      item.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          focusDropdownItem(index + 1);
-        } else if (event.key === 'ArrowUp') {
-          event.preventDefault();
-          focusDropdownItem(index - 1);
-        } else if (event.key === 'Home') {
-          event.preventDefault();
-          focusDropdownItem(0);
-        } else if (event.key === 'End') {
-          event.preventDefault();
-          focusDropdownItem(dropdownItems.length - 1);
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          setDropdown(false);
-          dropdownToggle.focus();
-        }
-      });
-    });
-
-    document.addEventListener('click', (event) => {
-      if (!dropdown.contains(event.target)) closeDropdown();
-    });
-
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       const menuWasOpen = menu.classList.contains('open');
-      const dropdownWasOpen = dropdown.classList.contains('open');
-      closeDropdown();
       closeMenu();
-      if (dropdownWasOpen) {
-        dropdownToggle.focus();
-      } else if (menuWasOpen) {
-        menuToggle.focus();
-      }
+      if (menuWasOpen) menuToggle.focus();
     });
   })();
 </script>

@@ -1,0 +1,178 @@
+---
+import Cube from "./Cube.astro";
+
+interface Tab {
+  id: string;
+  label: string;
+  cube: string;
+  install: string;
+  code: string;
+  lang: string;
+  note: string;
+}
+
+const tabs: Tab[] = [
+  {
+    id: "ruby",
+    label: "Ruby",
+    cube: "#e48d67",
+    install: "gem install expressir",
+    code: `require "expressir"
+
+repo = Expressir::Express::Parser.from_files(["schema.exp"])
+puts Expressir::Express::PrettyFormatter.new.format(repo)
+
+checker = Expressir::Express::Checker.new(repo).check
+checker.notes.each { |n| puts "#{n.severity} #{n.id}: #{n.message}" }`,
+    lang: "ruby",
+    note: "12 platform gems cover Ruby 3.2–4.1 on Linux, macOS and Windows; the gem also ships the expressir CLI and expressir-lsp.",
+  },
+  {
+    id: "python",
+    label: "Python",
+    cube: "#bcd6f0",
+    install: "pip install expressir",
+    code: `import expressir
+
+source = open("schema.exp").read()
+wire = expressir.parse_schema(source)
+print(expressir.format(expressir.attach_remarks(wire, source)))
+
+findings = expressir.check(wire, "2004")`,
+    lang: "python",
+    note: "Prebuilt wheels over the stable C ABI, with a PyO3 module over the same entry points.",
+  },
+  {
+    id: "typescript",
+    label: "TypeScript / wasm",
+    cube: "#5b9cd4",
+    install: "npm install @expressir/expressir",
+    code: `import { wireSchema, attachRemarks, format, check } from "@expressir/expressir";
+
+const wire = wireSchema(source);
+console.log(format(attachRemarks(wire, source)));
+const findings = check(wire, "2004");`,
+    lang: "ts",
+    note: "The engine compiled to wasm for Node and the browser — the same build runs in the playground.",
+  },
+  {
+    id: "rust",
+    label: "Rust",
+    cube: "#66c4ab",
+    install: "cargo add expressir",
+    code: `use expressir::ParsedTree;
+
+let source = std::fs::read_to_string("schema.exp")?;
+let tree = ParsedTree::parse(&source)?;
+let wire = tree.to_model_json("schema.exp")?;`,
+    lang: "rust",
+    note: "The core crate itself: parser, model wire, checker, evaluator, Part 21/28, interop writers and the incremental session.",
+  },
+  {
+    id: "cli",
+    label: "CLI",
+    cube: "#a4d9cc",
+    install: "gem install expressir",
+    code: `expressir format schema.exp
+expressir validate check schema.exp --dialect 2004
+expressir export-json-schema schema.exp -o schema.json
+expressir export-owl schema.exp -o schema.ttl`,
+    lang: "sh",
+    note: "The day-to-day toolkit bundled with the Ruby gem: validation, formatting, comparison, Part 21/28, flattening and exports.",
+  },
+];
+---
+<div class="quickstart" data-quickstart>
+  <div class="qs-tabs" role="tablist" aria-label="Quickstart languages">
+    {tabs.map((tab, index) => (
+      <button
+        type="button"
+        class="qs-tab"
+        role="tab"
+        id={`qs-tab-${tab.id}`}
+        aria-controls={`qs-panel-${tab.id}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        tabindex={index === 0 ? 0 : -1}
+      >
+        <Cube color={tab.cube} size={14} />
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  {tabs.map((tab, index) => (
+    <div
+      class="qs-panel"
+      role="tabpanel"
+      id={`qs-panel-${tab.id}`}
+      aria-labelledby={`qs-tab-${tab.id}`}
+      hidden={index !== 0}
+    >
+      <p class="qs-label">Install</p>
+      <pre><code>{tab.install}</code><button type="button" class="copy-button" data-copy aria-label="Copy install command">Copy</button></pre>
+      <p class="qs-label">First run</p>
+      <pre><code>{tab.code}</code><button type="button" class="copy-button" data-copy aria-label={`Copy ${tab.label} snippet`}>Copy</button></pre>
+      <p class="qs-note">{tab.note}</p>
+    </div>
+  ))}
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-quickstart]');
+    if (!root) return;
+
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
+
+    const select = (index, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+        if (active && focus) tab.focus();
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('keydown', (event) => {
+        let next = null;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        if (next === null) return;
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+
+    root.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.parentElement?.querySelector('code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+        } catch {
+          const textarea = document.createElement('textarea');
+          textarea.value = code.textContent ?? '';
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'absolute';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+        }
+        button.textContent = 'Copied';
+        button.classList.add('copied');
+        window.setTimeout(() => {
+          button.textContent = 'Copy';
+          button.classList.remove('copied');
+        }, 2000);
+      });
+    });
+  })();
+</script>

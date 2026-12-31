@@ -9,9 +9,38 @@ eyebrow: "About"
 
 ## The mission
 
-**Expressir** is the open compiler-infrastructure layer for ISO 10303
-information models: a faithful, programmable model of EXPRESS (ISO 10303-11)
-and ISO 10303-21, with one Rust core shipped across every language.
+**Expressir** is the open, independent semantic engine for EXPRESS (ISO 10303-11)
+and STEP (ISO 10303-21/28): a faithful, programmable model of the schemas and
+exchange structures, with clause-cited diagnostics, a schema-aware evaluator, every
+normative interchange format, and one Rust core shipped across every language.
+
+It exists to be the semantic trust layer under EXPRESS and STEP tooling — the
+deterministic, embeddable foundation for standards editors, PLM pipelines, BIM
+tooling, digital product passports and AI-assisted engineering.
+
+## What is covered today
+
+- **ISO 10303-11** — full EXPRESS parsing, static checks with clause citations,
+  expression type checking, dialect awareness (1994 / 2004), the evaluator for
+  clauses 12–16, SHTOLO Annex G longform flattening and MIM mappings.
+- **ISO 10303-21** — the exchange structure reader, writer and validator, edition-3
+  structures, semantic typing and population-scale rule evaluation, with deterministic
+  receipts.
+- **ISO 10303-28** — the default clause 7 binding, clause 9 instance XML, the
+  document envelope and the clause 8/10 configured binding.
+- **Interop exports** — JSON Schema 2020-12, OWL 2 Turtle, UML/XMI, EXPRESS-G SVG
+  and XSD.
+- **One core, every language** — the Rust crate, Ruby gem with the CLI and LSP
+  server, Python wheels, TypeScript/wasm and a stable C ABI.
+
+## Where to start
+
+- [Use cases](/use-cases/) — who Expressir is for and the jobs it does.
+- [Why Expressir](/why/) — the positioning and how it relates to other tools.
+- [SDKs and install](/sdk/) — every surface with real install snippets.
+- [Standards and conformance](/standards/) — what is covered and how it is proven.
+- [Docs](/guide/) — getting started, architecture and the Part 21 guide.
+- [Playground](/playground/) — the engine running in your browser.
 
 ## The name and logo
 

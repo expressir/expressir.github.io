@@ -1,0 +1,404 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+
+const expressPillars = [
+  {
+    title: "Parsing and model",
+    body: "The full ISO 10303-11:2004 grammar on the parsanol engine, including the edition-2 dialect extensions. Parsing is pinned by compiled PARG artifacts, a frozen conformance corpus and a grammar cross-walk of the 250-rule production set.",
+    links: [
+      { label: "Grammar cross-walk", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/grammar-crosswalk.adoc" },
+    ],
+  },
+  {
+    title: "Clauses 12–16 — expressions and execution",
+    body: "Clause 12 expressions (arithmetic result typing, logical and relational tables, IN, LIKE, intervals, aggregates, QUERY, indeterminate propagation); clause 13 statements, functions and procedures; clause 14 built-in constants; clause 15 built-in functions (ABS through VALUE_UNIQUE, FORMAT, ROLESOF/USEDIN, TYPEOF, HIBOUND/LOBOUND/HIINDEX/LOINDEX/SIZEOF, VALUE_IN, VALUE_UNIQUE); clause 16 procedures INSERT and REMOVE.",
+    links: [
+      { label: "Evaluator reference", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/evaluator.adoc" },
+      { label: "Built-in matrix", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/compat/eval-builtin-matrix.adoc" },
+    ],
+  },
+  {
+    title: "Static checks and clause citations",
+    body: "The checker's note-id catalog is generated from source: every note carries a stable id, severity, schema and the ISO 10303-11 clause it enforces. The eeng check-p11 note subset is preserved, and conformance-derived checks cover expression operand domains, initializer and assignment types, return types, WHERE booleans and UNIQUE duplicates.",
+    links: [
+      { label: "Checker reference", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc" },
+      { label: "Note-id catalog", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker-notes.adoc" },
+    ],
+  },
+  {
+    title: "Dialects: 1994 and 2004",
+    body: "Select the edition with --dialect 1994 | 2004 (or dialect: in the API). 2004-only constructs — EXTENSIBLE, BASED_ON, GENERIC_ENTITY, SUBTYPE_CONSTRAINT — are errors under 1994; the deprecated inline subtype-constraint syntax is a warning under 2004; mixed schemas are flagged. An audited 2004 change-list fixture runs live examples.",
+    links: [],
+  },
+  {
+    title: "SHTOLO and Annex G longform",
+    body: "expressir flatten converts a multi-schema shortform root into an ISO 10303-11:1994 longform via the two stages of Annex G. Every Annex G rule has a live worked example, and the longform output is differential-tested against eengine.",
+    links: [
+      { label: "SHTOLO reference", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/shtolo.adoc" },
+    ],
+  },
+  {
+    title: "MIM mapping",
+    body: "expressir mapping_validate resolves every <<express:SCHEMA.ITEM,ITEM>> link in a module mapping.yaml against its ARM/MIM closure; instance-level ARM/MIM correspondence is verified over typed Part 21 populations.",
+    links: [
+      { label: "Toolchain mapping", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/compat/toolchain.adoc" },
+    ],
+  },
+];
+
+const interopExports = [
+  {
+    id: "json-schema",
+    title: "JSON Schema 2020-12",
+    body: "Each entity becomes a $defs definition; subtypes compose through allOf; OPTIONAL attributes are anyOf with null; enumerations, SELECT (anyOf), aggregates and bounds map to JSON Schema keywords. Decision guide published with the mapping.",
+    cli: "expressir export-json-schema schema.exp -o schema.json",
+    href: "https://github.com/expressir/expressir/blob/main/docs/_guides/interop/json-schema.adoc",
+  },
+  {
+    id: "owl",
+    title: "OWL 2 Turtle",
+    body: "Entities become owl:Class with rdfs:subClassOf; explicit attributes become object or datatype properties; the approach generalizes the ifcOWL lineage from IFC to arbitrary EXPRESS. WHERE rule bodies are not translated (documented scope decision).",
+    cli: "expressir export-owl schema.exp -o schema.ttl",
+    href: "https://github.com/expressir/expressir/blob/main/docs/_guides/interop/owl-rdf.adoc",
+  },
+  {
+    id: "uml-xmi",
+    title: "UML 2.5.1 / XMI 2.5.1",
+    body: "A UML rendering of the schema in XMI 2.5.1. Shipped in the Ruby gem and CLI (Expressir::Interop::UmlXmi).",
+    cli: "expressir export-uml-xmi schema.exp -o schema.xmi",
+    href: "https://github.com/expressir/expressir/blob/main/docs/_guides/interop/uml-xmi.adoc",
+  },
+  {
+    id: "express-g",
+    title: "EXPRESS-G SVG",
+    body: "An EXPRESS-G diagram as SVG, emitted through the Diagram Interchange Model (entities and SELECT types as nodes, subtype edges, association and reference edges).",
+    cli: "expressir export-expressg-svg schema.exp -o schema.svg",
+    href: "https://github.com/expressir/expressir/blob/main/docs/_guides/interop/express-g-svg.adoc",
+  },
+  {
+    id: "xsd",
+    title: "XSD derivation",
+    body: "XML Schema rendering of an EXPRESS schema: entities as elements/complex types, substitution groups for subtypes, enumeration facets. The Part 28 binding derives its XSD from the same model.",
+    cli: "expressir xsd schema.exp -o schema.xsd",
+    href: "https://github.com/expressir/expressir/blob/main/docs/_pages/p28.adoc",
+  },
+];
+
+const roadmap = [
+  {
+    title: "MCP server",
+    desc: "A Model Context Protocol server exposing parse, check, evaluate, export and validate operations as agent tools.",
+    tag: "Roadmap",
+  },
+  {
+    title: "DPP / ESPR profile",
+    desc: "A packaged validation and export profile for digital product passport payloads.",
+    tag: "Roadmap",
+  },
+  {
+    title: "Hosted / CI validation",
+    desc: "A managed endpoint for deterministic schema and population checks and receipts.",
+    tag: "Roadmap",
+  },
+  {
+    title: "AP242 Edition 4 / Edition 5",
+    desc: "Edition 4 was published in 2025; Edition 5 is in development. The engine tracks the published schema sets as they land.",
+    tag: "Watch",
+  },
+  {
+    title: "IFC 4.4 / IFC 5",
+    desc: "IFC 4.4 is nearer-term; IFC 5 moves toward modular schemas.",
+    tag: "Watch",
+  },
+  {
+    title: "IDS 1.0 / 2.0",
+    desc: "IDS 1.0 is the official information-delivery standard; 1.1 and 2.0 are on the buildingSMART roadmap. An IDS checker is not packaged today.",
+    tag: "Watch",
+  },
+];
+---
+<Base
+  title="Standards and conformance — Expressir"
+  description="Expressir standards coverage: ISO 10303-11 (EXPRESS clauses 12–16, dialects 1994/2004, SHTOLO Annex G, MIM), ISO 10303-21 (edition-3 structures, validation, typing), ISO 10303-28 (default and configured bindings), XSD, JSON Schema 2020-12, OWL/Turtle, UML/XMI, EXPRESS-G SVG, the conformance corpus and the roadmap."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Standards &amp; conformance</p>
+      <h1 class="page-title">What is covered,<br />and how it is proven</h1>
+      <p class="page-lede">
+        Expressir implements EXPRESS (ISO 10303-11), the Part 21 exchange structure
+        (ISO 10303-21) and the Part 28 XML representation (ISO 10303-28), and exports
+        the schema model into the formats consumers ask for. Every claim below is backed
+        by a corpus, a spec or a registered divergence.
+      </p>
+      <div class="hero-actions">
+        <a href="/sdk/" class="btn btn-primary">
+          SDKs &amp; install
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/playground/" class="btn btn-secondary">Try the playground</a>
+        <a href="https://github.com/expressir/expressir/tree/main/docs/_guides" class="btn btn-ghost" target="_blank" rel="noopener">
+          Detailed guides
+          <Icon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+    </header>
+
+    <section class="section" id="iso-10303-11" aria-labelledby="p11-title" style="margin-top: 0">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>ISO 10303-11</p>
+        <h2 id="p11-title" class="section-title">EXPRESS — parsing, checks, dialects, evaluator</h2>
+        <p class="section-desc">
+          The language itself: grammar, model, static semantics and execution. Detail
+          lives in the GitHub guides linked from each card.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        {expressPillars.map((pillar) => (
+          <div class="pillar">
+            <h3>{pillar.title}</h3>
+            <p>{pillar.body}</p>
+            {pillar.links.length > 0 && (
+              <ul>
+                {pillar.links.map((link) => (
+                  <li>
+                    <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div class="callout">
+        <strong>Documented residuals (D-06).</strong> Every clause 14/15/16 built-in is
+        evaluated, with these registered boundaries: aggregate bound functions answer
+        evaluated aggregates (declared bounds are not tracked), <code>TYPEOF</code>
+        does not report declared defined-type or interface names, and
+        <code>ATAN2</code>, <code>BOUNDS</code> and single-argument <code>ATAN</code>
+        are retained as non-standard extensions. The full evaluation residuals —
+        declared-type identity of simple values, nested function/constant declarations
+        and <code>ALIAS</code> statements — are listed in the evaluator guide.
+      </div>
+    </section>
+
+    <section class="section" id="iso-10303-21" aria-labelledby="p21-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>ISO 10303-21</p>
+        <h2 id="p21-title" class="section-title">Part 21 — exchange structures and populations</h2>
+        <p class="section-desc">
+          Reader, writer, validator and semantic typing over the clear-text exchange
+          structure, parsed by a compiled PARG grammar.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>Reader and writer</h3>
+          <p>
+            Headers, simple and complex instances, nested aggregates, references, typed
+            parameters, enumerations and binaries. A verbatim round-trip writer re-emits
+            the value model, and a recovery envelope returns the inventory on well-formed
+            input and failure forensics on malformed input.
+          </p>
+        </div>
+        <div class="pillar">
+          <h3>Edition-3 structures</h3>
+          <p>
+            Named <code>DATA</code> sections, <code>ANCHOR</code> and
+            <code>REFERENCE</code> sections, constants and signature lines are parsed and
+            round-tripped. Dataset manifests bind files to a schema, and validation emits
+            a byte-stable JSON receipt.
+          </p>
+        </div>
+        <div class="pillar">
+          <h3>Validation and typing</h3>
+          <p>
+            Structural validation maps records to EXPRESS attributes in clause 12 order
+            and reports arity, unknown-entity, unknown-reference, enum-value and
+            derived-slot notes (short names per 12.3). Typing covers value/type
+            conformance, complex instances and ONEOF, and SELECT membership (8.4.2).
+            Population-scale checking covers UNIQUE (9.2.2.1) across subtypes and global
+            rules (9.4).
+          </p>
+        </div>
+      </div>
+
+      <p class="qs-note">
+        Detail:
+        <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/reference/p21.adoc" target="_blank" rel="noopener">Part 21 reference</a>,
+        <a href="/guide/part21/">Part 21 guide</a>,
+        <a href="https://www.iso.org/standard/63141.html" target="_blank" rel="noopener">ISO 10303-21:2016</a>.
+      </p>
+    </section>
+
+    <section class="section" id="iso-10303-28" aria-labelledby="p28-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>ISO 10303-28</p>
+        <h2 id="p28-title" class="section-title">Part 28 — XML representations of schemas and data</h2>
+        <p class="section-desc">
+          Default and configured XML bindings, the document envelope, and the XSD
+          derivation.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>Clause 7 default binding</h3>
+          <p>
+            <code>Expressir::P28::Xsd.format(schema)</code> derives the XML Schema for
+            the default binding, shared across the XSD and uos faces.
+          </p>
+        </div>
+        <div class="pillar">
+          <h3>Clause 9 instance XML and clause 5 envelope</h3>
+          <p>
+            <code>P28::Uos.emit</code> / <code>.parse</code> round-trip instance data
+            value-identically; <code>P28::Document</code> wraps the
+            <code>iso_10303_28</code> document envelope (embedded EXPRESS, header, uos).
+          </p>
+        </div>
+        <div class="pillar">
+          <h3>Clauses 8/10 configured binding</h3>
+          <p>
+            <code>P28::Configuration.parse</code> validates the clause 10 configuration
+            language and applies it over the default: renames, naming conventions, map,
+            keep, use, notation, facet, accessor representations, tagless aggregates,
+            synthetic entity types and schema includes. Residual directives are
+            registered as divergence D-04.
+          </p>
+        </div>
+      </div>
+
+      <p class="qs-note">
+        Detail:
+        <a href="https://github.com/expressir/expressir/blob/main/docs/_pages/p28.adoc" target="_blank" rel="noopener">ISO 10303-28 XML binding</a>,
+        <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/compat/interchange.adoc" target="_blank" rel="noopener">interchange and divergences</a>,
+        <a href="https://www.iso.org/standard/40646.html" target="_blank" rel="noopener">ISO 10303-28:2007</a>.
+      </p>
+    </section>
+
+    <section class="section" id="interop" aria-labelledby="interop-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Interop exports</p>
+        <h2 id="interop-title" class="section-title">Exports beyond the ISO formats</h2>
+        <p class="section-desc">
+          No ISO mapping exists for these renderings: they are contributions of the
+          Expressir project, with the decisions documented in the guides linked below.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        {interopExports.map((item) => (
+          <div class="pillar" id={item.id}>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+            <pre class="sdk-install" style="margin-top: 0.7rem"><code>{item.cli}</code></pre>
+            <ul>
+              <li>
+                <a href={item.href} target="_blank" rel="noopener">Mapping decision guide</a>
+              </li>
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="qs-note">
+        All interop guides:
+        <a href="https://github.com/expressir/expressir/tree/main/docs/_guides/interop" target="_blank" rel="noopener">docs/_guides/interop</a>.
+        UML/XMI and EXPRESS-G SVG are Ruby/CLI surfaces; JSON Schema, OWL, XSD and
+        Part 28 are available across runtimes (see <a href="/sdk/">SDKs</a>).
+      </p>
+    </section>
+
+    <section class="section" id="conformance" aria-labelledby="conformance-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Conformance</p>
+        <h2 id="conformance-title" class="section-title">Corpus, gates and scoreboard</h2>
+        <p class="section-desc">
+          Every behaviour claim is pinned by a corpus, a differential or a registered
+          divergence.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>Conformance corpus</h3>
+          <ul>
+            <li>Part 21 annex corpus — annexes E, H, I, J — 6/6 byte-identical trees across lanes, with a negative ladder-exclusion gate.</li>
+            <li>Annex G rule audit: a live worked example for every SHTOLO rule.</li>
+            <li>Annex B built-in matrix, mutation-tested against clauses 14–16.</li>
+            <li>Expression typing corpus: 261-fixture slice, zero notes.</li>
+            <li>Dialect fixtures for the 1994/2004 change list; generated round-trip harness and nightly corpus tier; <code>rake conformance</code>.</li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Compatibility and divergence register</h3>
+          <ul>
+            <li>eengine comparison XML import and <code>schema.changes</code> round trip.</li>
+            <li>Registered divergences D-01 … D-06, each pinned by a spec.</li>
+            <li>Toolchain mapping from legacy capabilities to expressir invocations.</li>
+            <li><code>expressir doctor</code> workspace readiness assessment.</li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Scoreboard and receipts</h3>
+          <ul>
+            <li>Cross-implementation scoreboard of interleaved CPU medians per command (<code>rake scoreboard</code>), with a baseline gate.</li>
+            <li>Nightly trended metrics artifact.</li>
+            <li>Deterministic JSON receipts for dataset validation.</li>
+            <li>2026-12-31 receipts: SRL 136-file pipeline ~3.6 s CPU; incremental edit + wire 0.26 s; remark attach 541 ms → 9.7 ms; arena 3.7× smaller; LSP edit 0.48 s → 0.34 s.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="qs-note">
+        Detail:
+        <a href="https://github.com/expressir/expressir/tree/main/docs/_guides/compat" target="_blank" rel="noopener">compatibility guides</a>,
+        <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/compat/interchange.adoc" target="_blank" rel="noopener">interchange formats and divergences</a>.
+      </p>
+    </section>
+
+    <section class="section" id="roadmap" aria-labelledby="roadmap-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Roadmap</p>
+        <h2 id="roadmap-title" class="section-title">What comes next</h2>
+        <p class="section-desc">
+          Roadmap items are not shipped. Watch items are external standards the engine
+          tracks.
+        </p>
+      </header>
+
+      <div class="roadmap-list">
+        {roadmap.map((item) => (
+          <div class="roadmap-item">
+            <strong>{item.title}</strong>
+            <span class="roadmap-desc">{item.desc}</span>
+            <span class:list={["tag", item.tag === "Roadmap" ? "tag-coral" : "tag-blue"]}>{item.tag}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="cta-band" aria-label="Next steps">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Next step</p>
+        <h2>Run the checks on a schema</h2>
+        <p>
+          Paste a schema into the playground, or install the runtime your stack speaks
+          and run the same engine locally.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="/playground/" class="btn btn-primary">
+          Try the playground
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/sdk/" class="btn btn-secondary">SDKs &amp; install</a>
+        <a href="/why/" class="btn btn-ghost">Why Expressir</a>
+      </div>
+    </section>
+  </div>
+</Base>

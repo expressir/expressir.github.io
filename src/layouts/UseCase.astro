@@ -1,0 +1,112 @@
+---
+import Base from "./Base.astro";
+import CodeCopy from "../components/CodeCopy.astro";
+import Icon from "../components/Icon.astro";
+import { useCaseBySlug, useCases, type UseCase } from "../data/use-cases";
+
+interface Props {
+  frontmatter: {
+    title?: string;
+    description?: string;
+    eyebrow?: string;
+    audience?: string;
+    related?: string[];
+  };
+}
+const { frontmatter } = Astro.props;
+
+const route = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const slug = route.replace(/^\/use-cases\//, "");
+const current = useCaseBySlug(slug);
+
+const related = (frontmatter.related ?? current?.related ?? [])
+  .map((relatedSlug) => useCaseBySlug(relatedSlug))
+  .filter((useCase): useCase is UseCase => Boolean(useCase));
+---
+<Base
+  title={frontmatter.title ? `${frontmatter.title} — Expressir` : "Use cases — Expressir"}
+  description={frontmatter.description}
+>
+  <div class="wrap usecase-shell">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/use-cases/">Use cases</a>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span aria-current="page">{frontmatter.title}</span>
+    </nav>
+
+    <header class="usecase-hero">
+      <p class="eyebrow">
+        <span class="eyebrow-node" aria-hidden="true"></span>
+        {frontmatter.eyebrow ?? "Use case"}
+      </p>
+      <h1 class="page-title">{frontmatter.title}</h1>
+      {frontmatter.description && <p class="page-lede">{frontmatter.description}</p>}
+      {frontmatter.audience && (
+        <p class="usecase-audience">
+          <span class="usecase-audience-label">Who it's for</span>
+          {frontmatter.audience}
+        </p>
+      )}
+      <div class="hero-actions">
+        <a href="/guide/getting-started/" class="btn btn-primary">
+          Get started
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/playground/" class="btn btn-secondary">Try the playground</a>
+        <a href="/sdk/" class="btn btn-ghost">SDKs &amp; install</a>
+      </div>
+    </header>
+
+    <article class="prose usecase-body" data-pagefind-body>
+      <slot />
+    </article>
+    <CodeCopy />
+
+    {related.length > 0 && (
+      <section class="usecase-related" aria-labelledby="related-title">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Related</p>
+          <h2 id="related-title" class="section-title">Related use cases</h2>
+        </header>
+        <div class="usecase-grid">
+          {related.map((useCase) => (
+            <a
+              href={`/use-cases/${useCase.slug}/`}
+              class="usecase-card"
+              style={`--usecase-accent:${useCase.accent}`}
+            >
+              <span class="usecase-icon"><Icon name={useCase.icon} size={22} /></span>
+              <span class="usecase-title">{useCase.title}</span>
+              <span class="usecase-desc">{useCase.summary}</span>
+              <span class="arrow-link">
+                Read the use case
+                <Icon name="arrow-right" size={14} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="cta-band" aria-label="Get started">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Next step</p>
+        <h2>Try it on your own schema</h2>
+        <p>
+          Install the runtime your stack already speaks, or paste a schema into the
+          browser playground — the same Rust core runs behind every tier.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="/sdk/" class="btn btn-primary">
+          SDKs &amp; install
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="https://github.com/expressir" class="btn btn-secondary" target="_blank" rel="noopener">
+          <Icon name="github" size={16} />
+          GitHub
+        </a>
+      </div>
+    </section>
+  </div>
+</Base>

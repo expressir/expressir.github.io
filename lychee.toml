@@ -25,5 +25,9 @@ exclude = [
   ".astro",
   # The site's own origin is checked as local files; fetching self-referencing
   # URLs (canonical, RSS, og:image) from production would always fail before a deploy.
-  '^https://(www\.)?expressir\.org'
+  '^https://(www\.)?expressir\.org',
+  # Bot-blocking sites: both answer 403 to lychee's checker from CI runners
+  # while serving normal browsers.
+  '^https://www\.iso\.org/standard/',
+  '^https://www\.npmjs\.com/package/'
 ]

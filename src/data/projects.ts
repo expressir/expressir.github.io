@@ -17,7 +17,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: 'expressir-rs',
-    version: 'v0.1.87',
+    version: 'v2.5.35',
     description: 'Rust core for Expressir: the EXPRESS (ISO 10303-11) and ISO 10303-21 engine — parse, attach remarks, format, check, populations — with compiled PARG grammars and an incremental session API.',
     github: 'https://github.com/expressir/expressir-rs',
     docs: 'https://github.com/expressir/expressir-rs#readme',
@@ -28,7 +28,7 @@ export const projects: Project[] = [
   },
   {
     name: 'expressir',
-    version: '2.5.39',
+    version: '2.5.49',
     description: 'The Ruby gem on the native engine: 12 prebuilt platform gems for Ruby 3.2–4.1, the formatter, remark preservation, checks, dialect awareness, LSP, Part 21, and compiled schema sets.',
     github: 'https://github.com/expressir/expressir',
     docs: 'https://github.com/expressir/expressir#readme',
@@ -39,7 +39,7 @@ export const projects: Project[] = [
   },
   {
     name: 'expressir-ts',
-    version: '',
+    version: '2.5.24',
     description: 'TypeScript/wasm runtime: the vendored expressir-rs build as @expressir/expressir for browsers and Node.',
     github: 'https://github.com/expressir/expressir-ts',
     featured: true,
@@ -49,7 +49,7 @@ export const projects: Project[] = [
   },
   {
     name: 'expressir-py',
-    version: '',
+    version: '2.5.26',
     description: 'Python runtime over the stable C ABI (the expr_* family), with prebuilt wheels.',
     github: 'https://github.com/expressir/expressir-py',
     docs: 'https://github.com/expressir/expressir-py#readme',
