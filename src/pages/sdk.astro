@@ -9,19 +9,23 @@ const surfaces = [
     name: "Command line",
     kind: "Ruby gem · executable",
     cube: "#e48d67",
-    desc: "The day-to-day toolkit: one executable over the full engine — validation, formatting, comparison, Part 21 and Part 28, longform flattening, exports and documentation coverage.",
+    desc: "The day-to-day toolkit: one executable over the full engine — validation (text, JSON, SARIF), formatting, comparison, Part 21 and Part 28, longform flattening, exports, deterministic receipts, documentation coverage and a stdio MCP server.",
     install: "gem install expressir\nexpressir",
     features: [
-      "validate load | ascii | check | remarks",
+      "validate load | ascii | check (--format text|json|sarif) | remarks",
       "format | clean | fix | expand | flatten | cleanup-parens",
       "compare | patch | compare-arm-mim | changes",
       "xsd | p28 xsd | p28 emit | p28 parse",
       "export-json-schema | export-owl | export-uml-xmi | export-expressg-svg",
-      "population validate | population diff | receipt | coverage | doctor | manifest | package",
+      "population validate | population diff | receipt | verify-receipt | coverage | doctor | manifest | package",
+      "mcp — stdio MCP server with 21 agent tools",
     ],
     links: [
       { label: "Command reference", href: "https://github.com/expressir/expressir#usage-cli" },
       { label: "CLI guides", href: "https://github.com/expressir/expressir/tree/main/docs/_guides/cli" },
+      { label: "MCP server", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc" },
+      { label: "GitHub Actions", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/github-actions.adoc" },
+      { label: "Validation receipts", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc" },
     ],
   },
   {
@@ -37,6 +41,7 @@ const surfaces = [
       "Expressir::Express::Checker, PrettyFormatter, Formatter",
       "Expressir::Eval, Expressir::P21, Expressir::P28, Expressir::Interop",
       "expressir-lsp ships in the gem",
+      "expressir mcp: 21-tool stdio MCP server; SARIF check output; signed validation receipts",
       "Fallback lanes: precompiled Ruby artifact and parsanol DSL grammar",
     ],
     links: [
@@ -56,11 +61,13 @@ const surfaces = [
       "expressir::IncrementalSession::new(&source) / apply_edit",
       "Parsed EXPRESS and ISO 10303-21 grammars ship as compiled PARG artifacts",
       "C ABI, PyO3 and wasm bindings built from this crate",
+      "Distribution: include/expressir.h (59 expr_* functions), Dockerfile, Homebrew formula template, docs/distribution.md",
       "The same wire JSON Ruby, Python and TypeScript consume",
     ],
     links: [
       { label: "GitHub", href: "https://github.com/expressir/expressir-rs" },
       { label: "crates.io", href: "https://crates.io/crates/expressir" },
+      { label: "Distribution guide", href: "https://github.com/expressir/expressir-rs/blob/main/docs/distribution.md" },
     ],
   },
   {
@@ -139,6 +146,7 @@ const surfaces = [
     ],
     links: [
       { label: "Source (c_express.rs)", href: "https://github.com/expressir/expressir-rs/blob/main/src/ffi/c_express.rs" },
+      { label: "C header", href: "https://github.com/expressir/expressir-rs/blob/main/include/expressir.h" },
       { label: "GitHub", href: "https://github.com/expressir/expressir-rs" },
     ],
   },
@@ -173,12 +181,15 @@ const matrix = [
   { capability: "LSP server (stdio)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
   { capability: "LSP navigation rows and rename edits", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
   { capability: "Incremental edit session", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "MCP server over stdio (21 agent tools)", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
+  { capability: "SARIF 2.1.0 check output and GitHub Action", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
+  { capability: "Clause-cited validation receipts (sign / verify)", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
   { capability: "Manifests, LER packages, doctor", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
 ];
 ---
 <Base
   title="SDKs and install — Expressir"
-  description="Every Expressir surface: command line, Ruby gem, Rust crate, Python wheels, TypeScript/wasm npm package, LSP server, C ABI and the browser playground — install snippets, capabilities and links."
+  description="Every Expressir surface: command line, Ruby gem, Rust crate, Python wheels, TypeScript/wasm npm package, LSP server, stdio MCP server, C ABI, GitHub Action with SARIF, validation receipts, container and Homebrew distribution, and the browser playground — install snippets, capabilities and links."
 >
   <div class="wrap">
     <header class="page-head">
@@ -186,9 +197,11 @@ const matrix = [
       <h1 class="page-title">One engine, every surface</h1>
       <p class="page-lede">
         The same Rust core ships as a command line, a Ruby gem, a Rust crate, a Python
-        package, a TypeScript/wasm module, an LSP server and a stable C ABI. Pick the
-        language your stack already speaks — every tier reads and writes the same
-        model-hash wire JSON.
+        package, a TypeScript/wasm module, an LSP server, a stdio MCP server and a
+        stable C ABI — plus a composite GitHub Action with SARIF 2.1.0 output,
+        deterministic validation receipts, a container image and a Homebrew formula.
+        Pick the language your stack already speaks — every tier reads and writes the
+        same model-hash wire JSON.
       </p>
       <div class="hero-actions">
         <a href="/guide/getting-started/" class="btn btn-primary">
@@ -250,20 +263,130 @@ const matrix = [
           <div class="sdk-head">
             <Cube color="#e48d67" size={22} />
             <h3>MCP server</h3>
-            <span class="sdk-kind">Roadmap</span>
+            <span class="sdk-kind">Ruby gem · stdio · 21 tools</span>
           </div>
           <p class="sdk-desc">
-            An MCP server exposing the parse, check, evaluate, export and validate
-            operations as agent tools is on the roadmap and is not shipped yet.
+            <code>expressir mcp</code> starts a Model Context Protocol server over stdio
+            and exposes 21 deterministic, schema-grounded tools to agent hosts, IDEs and
+            chat tools: parse, clause-cited check, format, population validation,
+            evaluation, interop exports, compare/patch, P28, remarks, incremental edit
+            sessions and the LSP document engines. Newline-delimited JSON-RPC 2.0 on
+            stdin/stdout; no network access.
           </p>
+          <pre class="sdk-install"><code>{"gem install expressir\nexpressir mcp"}</code></pre>
           <ul class="sdk-features">
-            <li>Agent-callable access to the same deterministic semantics</li>
-            <li>Offline runtimes today: Python, TypeScript/wasm and the CLI</li>
+            <li>21 tools: parse_schema, check, format, validate_population, validate_population_semantic, type_population, xref, compare, patch, interop, evaluate, p28, remarks, session, schema_inventory, coverage, concat_schema, flatten_schema, lsp_symbols, lsp_inventory, lsp_rename_edits</li>
+            <li>Protocol 2025-03-26 / 2024-11-05; initialize, ping, tools/list and tools/call</li>
+            <li>Deterministic output for the same input; native expressir-core or Ruby engine lane</li>
           </ul>
           <div class="project-links">
+            <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc" class="chip-link" target="_blank" rel="noopener">
+              MCP guide
+              <Icon name="arrow-up-right" size={13} />
+            </a>
             <a href="/use-cases/ai-and-mcp-agents/" class="chip-link">
               AI &amp; MCP use case
               <Icon name="arrow-right" size={13} />
+            </a>
+          </div>
+        </article>
+
+        <article class="sdk-card" id="ci">
+          <div class="sdk-head">
+            <Cube color="#e48d67" size={22} />
+            <h3>GitHub Action &amp; SARIF</h3>
+            <span class="sdk-kind">CI · SARIF 2.1.0</span>
+          </div>
+          <p class="sdk-desc">
+            <code>expressir validate check --format sarif</code> emits deterministic
+            SARIF 2.1.0 with stable rule ids, clause citations and line/column regions
+            for GitHub code scanning. The repository-root composite
+            <code>action.yml</code> installs the gem, runs the check, writes the report,
+            appends a job summary and emits workflow annotations.
+          </p>
+          <pre class="sdk-install"><code>{"- uses: expressir/expressir@v2.5.50\n  with:\n    paths: schemas/**/*.exp\n    dialect: '2004'\n    format: sarif\n    output: expressir.sarif"}</code></pre>
+          <ul class="sdk-features">
+            <li>validate check --format text | json | sarif --output PATH; exits 1 on error findings</li>
+            <li>Action inputs: paths, dialect, format, output, version (gem), fail-on-error</li>
+            <li>Outputs: sarif, report; annotations fallback and job summary</li>
+            <li>Sorted results and rules — the same inputs produce byte-identical SARIF</li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/github-actions.adoc" class="chip-link" target="_blank" rel="noopener">
+              CI guide
+              <Icon name="arrow-up-right" size={13} />
+            </a>
+            <a href="/use-cases/schema-ci-and-governance/" class="chip-link">
+              CI &amp; governance use case
+              <Icon name="arrow-right" size={13} />
+            </a>
+          </div>
+        </article>
+
+        <article class="sdk-card" id="receipts">
+          <div class="sdk-head">
+            <Cube color="#2f75b9" size={22} />
+            <h3>Validation receipts</h3>
+            <span class="sdk-kind">CLI · canonical JSON · Ed25519</span>
+          </div>
+          <p class="sdk-desc">
+            <code>expressir receipt schema.exp</code> writes a portable, deterministic
+            clause-cited validation receipt for EXPRESS files: the engine and grammar
+            digests, each finding's ISO 10303-11 clause, the SHA-256 digest and byte
+            count of every input, and a <code>receipt_digest</code>.
+            <code>expressir verify-receipt</code> re-checks the digest, file hashes and
+            findings offline, and verifies an optional Ed25519 signature. A YAML
+            workspace manifest (<code>schema_files:</code>) routes to the unified
+            workspace receipt for schemas, datasets and mappings.
+          </p>
+          <pre class="sdk-install"><code>{"expressir receipt --no-timestamp --sign private.pem -o receipt.json schema.exp\nexpressir verify-receipt --verify-signature --key public.pem receipt.json"}</code></pre>
+          <ul class="sdk-features">
+            <li>Canonical JSON: sorted keys, UTF-8, compact separators; receipt_digest over the unsigned receipt</li>
+            <li>--no-timestamp: byte-identical receipts for identical inputs</li>
+            <li>Optional Ed25519 signature over the canonical receipt (--sign, --key / --public-key)</li>
+            <li>Verification re-runs the checker with the recorded dialect and compares findings and summary</li>
+            <li>File receipts exit 0 once written (gate on verify-receipt or summary.ok); manifest receipts exit 1 on errors</li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc" class="chip-link" target="_blank" rel="noopener">
+              Receipts guide
+              <Icon name="arrow-up-right" size={13} />
+            </a>
+            <a href="/use-cases/schema-ci-and-governance/" class="chip-link">
+              CI &amp; governance use case
+              <Icon name="arrow-right" size={13} />
+            </a>
+          </div>
+        </article>
+
+        <article class="sdk-card" id="distribution">
+          <div class="sdk-head">
+            <Cube color="#66c4ab" size={22} />
+            <h3>Containers &amp; Homebrew</h3>
+            <span class="sdk-kind">Rust distribution · v2.5.36</span>
+          </div>
+          <p class="sdk-desc">
+            The expressir-rs v2.5.36 crate ships the artifacts for native and
+            containerized use: the stable C header <code>include/expressir.h</code>,
+            a multi-stage <code>Dockerfile</code> carrying the CLI, <code>libexpressir.so</code>
+            and the header, and a Homebrew formula template — with the artifact table
+            and verification commands in <code>docs/distribution.md</code>.
+          </p>
+          <pre class="sdk-install"><code>{"docker build -t expressir .\ndocker run --rm expressir version"}</code></pre>
+          <ul class="sdk-features">
+            <li>include/expressir.h: 59 expr_* functions and the ExprSession / ExprSet / ExprBatch handles, generated by cbindgen</li>
+            <li>Dockerfile: rust:1-bookworm build → debian:bookworm-slim runtime, non-root uid 10001</li>
+            <li>packaging/homebrew/expressir.rb: formula template installing the CLI from the crates.io tarball</li>
+            <li>Drift gates: c_abi_header, c_express_abi, cli_binary and the Homebrew formula checks</li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/expressir/expressir-rs/blob/main/docs/distribution.md" class="chip-link" target="_blank" rel="noopener">
+              Distribution guide
+              <Icon name="arrow-up-right" size={13} />
+            </a>
+            <a href="https://github.com/expressir/expressir-rs/blob/main/include/expressir.h" class="chip-link" target="_blank" rel="noopener">
+              C header
+              <Icon name="arrow-up-right" size={13} />
             </a>
           </div>
         </article>
@@ -311,6 +434,8 @@ const matrix = [
       <p class="qs-note">
         The C ABI exposes 59 <code>expr_*</code> functions; the wasm module exposes the
         same operations behind wasm-bindgen and an incremental <code>Session</code>.
+        The MCP server, SARIF output, GitHub Action and validation receipts ride the
+        Ruby gem's CLI.
       </p>
     </section>
 
@@ -367,7 +492,8 @@ const matrix = [
         <h2>Go deeper</h2>
         <p>
           The docs hub links the guides by language, the architecture, the Part 21
-          parity gate, and the standards coverage matrix.
+          parity gate, and the standards coverage matrix — plus the CLI guides for the
+          MCP server, GitHub Actions with SARIF, and validation receipts.
         </p>
       </div>
       <div class="hero-actions">

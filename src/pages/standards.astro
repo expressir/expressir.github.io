@@ -85,20 +85,45 @@ const interopExports = [
   },
 ];
 
-const roadmap = [
+const ciSurfaces = [
   {
-    title: "MCP server",
-    desc: "A Model Context Protocol server exposing parse, check, evaluate, export and validate operations as agent tools.",
-    tag: "Roadmap",
+    title: "SARIF 2.1.0 and GitHub Actions",
+    body: "expressir validate check --format sarif emits deterministic SARIF 2.1.0 for GitHub code scanning and any SARIF consumer: stable rule ids, clause citations, properties.clause and 1-based line/column regions, with sorted results and rules. The repository-root composite action.yml installs the gem, runs the check, writes the report, appends a job summary and emits workflow annotations as a fallback.",
+    code: "expressir validate check --format sarif --output expressir.sarif schemas/",
+    links: [
+      { label: "CI with GitHub Actions guide", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/github-actions.adoc" },
+      { label: "action.yml", href: "https://github.com/expressir/expressir/blob/main/action.yml" },
+    ],
   },
+  {
+    title: "Clause-cited validation receipts",
+    body: "For EXPRESS files, expressir receipt writes canonical JSON recording the tool and grammar digests, each finding's ISO 10303-11 clause, and the SHA-256 digest and byte count of every input file. --no-timestamp makes identical inputs produce byte-identical receipts; --sign adds an Ed25519 signature; expressir verify-receipt re-checks the receipt digest, file hashes and findings offline. A YAML workspace manifest routes to the unified workspace receipt for schemas, datasets and mappings.",
+    code: "expressir receipt --no-timestamp --sign private.pem -o receipt.json schema.exp",
+    links: [
+      { label: "Validation receipts guide", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc" },
+      { label: "CI & governance use case", href: "/use-cases/schema-ci-and-governance/" },
+    ],
+  },
+  {
+    title: "MCP server over stdio",
+    body: "expressir mcp exposes 21 deterministic, schema-grounded tools over newline-delimited JSON-RPC 2.0 on stdio: the parser, clause-cited checker, formatter, population validator and typer, evaluator, interop and P28 writers, comparer and patcher, remark scanner, incremental session and LSP document engines. The server writes only protocol messages to stdout and performs no network access.",
+    code: "expressir mcp",
+    links: [
+      { label: "MCP server guide", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc" },
+      { label: "AI & MCP use case", href: "/use-cases/ai-and-mcp-agents/" },
+    ],
+  },
+];
+
+const roadmap = [
   {
     title: "DPP / ESPR profile",
     desc: "A packaged validation and export profile for digital product passport payloads.",
     tag: "Roadmap",
   },
   {
-    title: "Hosted / CI validation",
-    desc: "A managed endpoint for deterministic schema and population checks and receipts.",
+    title: "Hosted validation",
+    desc: "A managed endpoint for deterministic schema and population checks and receipts, beyond the shipped local CLI, SARIF output, GitHub Action and signed receipts.",
     tag: "Roadmap",
   },
   {
@@ -120,7 +145,7 @@ const roadmap = [
 ---
 <Base
   title="Standards and conformance — Expressir"
-  description="Expressir standards coverage: ISO 10303-11 (EXPRESS clauses 12–16, dialects 1994/2004, SHTOLO Annex G, MIM), ISO 10303-21 (edition-3 structures, validation, typing), ISO 10303-28 (default and configured bindings), XSD, JSON Schema 2020-12, OWL/Turtle, UML/XMI, EXPRESS-G SVG, the conformance corpus and the roadmap."
+  description="Expressir standards coverage: ISO 10303-11 (EXPRESS clauses 12–16, dialects 1994/2004, SHTOLO Annex G, MIM), ISO 10303-21 (edition-3 structures, validation, typing), ISO 10303-28 (default and configured bindings), XSD, JSON Schema 2020-12, OWL/Turtle, UML/XMI, EXPRESS-G SVG, the conformance corpus, SARIF output, validation receipts, the MCP server and the roadmap."
 >
   <div class="wrap">
     <header class="page-head">
@@ -348,8 +373,10 @@ const roadmap = [
           <ul>
             <li>Cross-implementation scoreboard of interleaved CPU medians per command (<code>rake scoreboard</code>), with a baseline gate.</li>
             <li>Nightly trended metrics artifact.</li>
-            <li>Deterministic JSON receipts for dataset validation.</li>
-            <li>2026-12-31 receipts: SRL 136-file pipeline ~3.6 s CPU; incremental edit + wire 0.26 s; remark attach 541 ms → 9.7 ms; arena 3.7× smaller; LSP edit 0.48 s → 0.34 s.</li>
+            <li>Deterministic JSON receipts for dataset validation, and clause-cited validation receipts (<code>expressir receipt</code> / <code>verify-receipt</code>) with SHA-256 file and receipt digests and optional Ed25519 signing.</li>
+            <li>SARIF 2.1.0 check output and the composite GitHub Action; <code>expressir mcp</code> exposes 21 stdio tools to agent hosts.</li>
+            <li>Current release: expressir 2.5.50 (12 platform gems) over expressir-rs v2.5.36; npm 2.5.24, PyPI 2.5.26.</li>
+            <li>2026-12-31 receipts: SRL 136-file pipeline ~3.6 s CPU; incremental edit + wire 0.26 s; Ruby warm hydration 1.53 s → 0.73 s; remark attach 541 ms → 9.7 ms; arena 3.7× smaller; LSP edit 0.48 s → 0.34 s.</li>
           </ul>
         </div>
       </div>
@@ -359,6 +386,38 @@ const roadmap = [
         <a href="https://github.com/expressir/expressir/tree/main/docs/_guides/compat" target="_blank" rel="noopener">compatibility guides</a>,
         <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/compat/interchange.adoc" target="_blank" rel="noopener">interchange formats and divergences</a>.
       </p>
+    </section>
+
+    <section class="section" id="ci" aria-labelledby="ci-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>CI &amp; agent surfaces</p>
+        <h2 id="ci-title" class="section-title">SARIF, receipts and the MCP server</h2>
+        <p class="section-desc">
+          The same checker notes and clause citations travel into CI, signed receipts
+          and agent tools, shipped in expressir 2.5.50 over expressir-rs v2.5.36.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        {ciSurfaces.map((item) => (
+          <div class="pillar">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+            <pre class="sdk-install" style="margin-top: 0.7rem"><code>{item.code}</code></pre>
+            <ul>
+              {item.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel={link.href.startsWith("http") ? "noopener" : undefined}
+                  >{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
 
     <section class="section" id="roadmap" aria-labelledby="roadmap-title">

@@ -45,8 +45,11 @@ it does not issue a passport or certify a product.
   covers UNIQUE rules and global rules.
 - **Deterministic receipts.** `expressir population validate dataset.yaml`
   validates every file in a dataset manifest and writes a byte-stable receipt
-  JSON, exiting 1 on errors. `expressir receipt MANIFEST` builds a unified,
-  signing-ready receipt for schemas, instance datasets and mapping tables.
+  JSON, exiting 1 on errors. `expressir receipt MANIFEST` builds the unified
+  workspace receipt (canonical JSON, structured for signing) for schemas,
+  instance datasets and mapping tables; `expressir receipt FILE...` emits a
+  clause-cited validation receipt with SHA-256 input digests and an optional
+  Ed25519 signature that `expressir verify-receipt` verifies offline.
   `expressir population diff` compares two populations by instance.
 - **Exports for DPP pipelines.** One engine renders the same schema and data as
   [JSON Schema 2020-12](/standards/#json-schema),
@@ -90,15 +93,12 @@ expressir p28 emit product_data.exp battery.p21 -o battery.uos.xml
     <span class="roadmap-desc">A managed endpoint for the same deterministic checks and receipts.</span>
     <span class="tag tag-coral">Roadmap</span>
   </div>
-  <div class="roadmap-item">
-    <strong>MCP server</strong>
-    <span class="roadmap-desc">Agent-callable access to validation and export operations for DPP tooling.</span>
-    <span class="tag tag-coral">Roadmap</span>
-  </div>
 </div>
 
-None of these roadmap items is shipped. Expressir makes no regulatory compliance
-or certification claims for any product data set.
+The MCP server ships in expressir 2.5.50 (`expressir mcp`) and validation
+receipts sign and verify today; the DPP / ESPR profile and hosted validation
+remain roadmap items. Expressir makes no regulatory compliance or certification
+claims for any product data set.
 
 ## Proof and receipts
 

@@ -5,6 +5,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { useCases } from "../src/data/use-cases.ts";
+import { projects } from "../src/data/projects.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PAGES_DIR = join(ROOT, "src/pages");
@@ -310,7 +311,7 @@ describe("Information architecture: internal links", () => {
 describe("Information architecture: launch positioning post", () => {
   const POST = "src/pages/blog/2026-12-31-sota-2027-and-the-semantic-layer.md";
 
-  it("exists with the blog frontmatter and a 700–1000 word body", () => {
+  it("exists with the blog frontmatter and a 700–1100 word body", () => {
     const source = read(POST);
     assert.match(source, /^---\nlayout: \.\.\/\.\.\/layouts\/BlogPost\.astro\n/);
     assert.match(source, /^title: ".+"$/m);
@@ -321,7 +322,7 @@ describe("Information architecture: launch positioning post", () => {
     const body = source.split("---").slice(2).join("---");
     const plain = body.replace(/\]\([^)]*\)/g, "]");
     const words = plain.split(/\s+/).filter(Boolean).length;
-    assert.ok(words >= 700 && words <= 1000, `post is ${words} words (expected 700–1000)`);
+    assert.ok(words >= 700 && words <= 1100, `post is ${words} words (expected 700–1100)`);
   });
 
   it("cites the 2027 context and marks roadmap items", () => {
@@ -337,5 +338,95 @@ describe("Information architecture: launch positioning post", () => {
     assert.match(source, /information-delivery-specification-ids/);
     assert.match(source, /MCP server — roadmap/);
     assert.match(source, /not a geometry kernel/);
+  });
+
+  it("appends the same-day shipped update without altering the original text", () => {
+    const source = read(POST);
+    assert.match(source, /^## Update \(2026-12-31\)$/m);
+    assert.match(source, /expressir mcp/);
+    assert.match(source, /SARIF 2\.1\.0/);
+    assert.match(source, /validation receipts/);
+    assert.match(source, /expressir 2\.5\.50/);
+    assert.match(source, /expressir-rs v2\.5\.36/);
+    assert.ok(
+      source.indexOf("## Update (2026-12-31)") > source.indexOf("## Try it today"),
+      "update section should be appended after the original post",
+    );
+  });
+});
+
+describe("Information architecture: shipped feature copy", () => {
+  it("lists the current release versions for every premier project", () => {
+    const versions = Object.fromEntries(projects.map((project) => [project.name, project.version]));
+    assert.equal(versions["expressir"], "2.5.50");
+    assert.equal(versions["expressir-rs"], "v2.5.36");
+    assert.equal(versions["expressir-ts"], "2.5.24");
+    assert.equal(versions["expressir-py"], "2.5.26");
+  });
+
+  it("presents the MCP server as shipped, with setup and the 21 tools", () => {
+    const sdk = read("src/pages/sdk.astro");
+    assert.match(sdk, /id="mcp"/);
+    assert.match(sdk, /Ruby gem · stdio · 21 tools/);
+    assert.match(sdk, /gem install expressir\\nexpressir mcp/);
+    assert.doesNotMatch(sdk, /is on the roadmap and is not shipped yet/);
+    assert.match(sdk, /lsp_rename_edits/);
+
+    const ai = read("src/pages/use-cases/ai-and-mcp-agents.md");
+    assert.match(ai, /expressir mcp/);
+    assert.match(ai, /"command": "expressir"/);
+    assert.match(ai, /"args": \["mcp"\]/);
+    assert.match(ai, /21 deterministic, schema-grounded/);
+    assert.doesNotMatch(ai, /MCP server is \*\*not shipped\*\*/);
+    assert.doesNotMatch(ai, /MCP server on the roadmap/);
+    assert.doesNotMatch(ai, /<strong>MCP server<\/strong>/);
+  });
+
+  it("documents SARIF, the GitHub Action and validation receipts", () => {
+    const sdk = read("src/pages/sdk.astro");
+    assert.match(sdk, /id="ci"/);
+    assert.match(sdk, /expressir validate check --format sarif/);
+    assert.match(sdk, /expressir\/expressir@v2\.5\.50/);
+    assert.match(sdk, /id="receipts"/);
+    assert.match(sdk, /expressir receipt --no-timestamp/);
+    assert.match(sdk, /expressir verify-receipt --verify-signature/);
+    assert.match(sdk, /id="distribution"/);
+    assert.match(sdk, /include\/expressir\.h/);
+    assert.match(sdk, /Dockerfile/);
+    assert.match(sdk, /packaging\/homebrew\/expressir\.rb/);
+
+    const ci = read("src/pages/use-cases/schema-ci-and-governance.md");
+    assert.match(ci, /--format sarif/);
+    assert.match(ci, /uses: expressir\/expressir@v2\.5\.50/);
+    assert.match(ci, /expressir receipt --no-timestamp/);
+    assert.match(ci, /verify-receipt --verify-signature/);
+
+    const standards = read("src/pages/standards.astro");
+    assert.match(standards, /id="ci"/);
+    assert.match(standards, /SARIF 2\.1\.0/);
+    assert.match(standards, /expressir receipt/);
+    assert.match(standards, /expressir mcp/);
+  });
+
+  it("leaves no MCP roadmap items or stale 'not shipped' claims on the site", () => {
+    for (const useCase of useCases) {
+      const source = read(`src/pages/use-cases/${useCase.slug}.md`);
+      assert.doesNotMatch(
+        source,
+        /<strong>MCP server<\/strong>/,
+        `${useCase.slug} still lists the MCP server on its roadmap`,
+      );
+    }
+    const standards = read("src/pages/standards.astro");
+    assert.doesNotMatch(standards, /title: "MCP server",/);
+    const ai = read("src/pages/use-cases/ai-and-mcp-agents.md");
+    assert.doesNotMatch(ai, /not shipped/i);
+    const dpp = read("src/pages/use-cases/digital-product-passport.md");
+    assert.doesNotMatch(dpp, /None of these roadmap items is shipped/);
+    const dev = read("src/pages/use-cases/developer-tools-and-lsp.md");
+    assert.doesNotMatch(dev, /<strong>MCP server<\/strong>/);
+    assert.match(dev, /formatWithOptions/);
+    assert.match(dev, /IncrementalSession/);
+    assert.match(dev, /include\/expressir\.h/);
   });
 });

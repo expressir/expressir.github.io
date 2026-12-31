@@ -26,12 +26,12 @@ const differentiators = [
   {
     icon: "incremental",
     title: "Deterministic and embeddable",
-    body: "The engine runs natively, in-process, offline and in the browser. Outputs are deterministic: the same input produces the same wire, the same findings and the same receipts on every runtime.",
+    body: "The engine runs natively, in-process, offline and in the browser. Outputs are deterministic: the same input produces the same wire, the same findings and the same receipts on every runtime — and the same engine answers agents over expressir mcp (21 stdio tools).",
   },
   {
     icon: "check",
     title: "CI-grade guarantees",
-    body: "Compiled PARG grammar artifacts, a frozen conformance corpus, mutation-tested built-in coverage, registered divergences and a cross-implementation scoreboard back every claim with a pinned test.",
+    body: "Compiled PARG grammar artifacts, a frozen conformance corpus, mutation-tested built-in coverage, registered divergences, a cross-implementation scoreboard, SARIF 2.1.0 output with a composite GitHub Action, and signed validation receipts back every claim with a pinned test.",
   },
 ];
 
@@ -39,7 +39,7 @@ const receipts = [
   {
     value: "0.26 s",
     label: "Incremental edit + wire",
-    desc: "versus ~3.6 s for a full 136-file SRL parse/normalize/extract pipeline (2026-12-31).",
+    desc: "versus ~3.6 s for a full 136-file SRL parse/normalize/extract pipeline; Ruby warm hydration 1.53 s → 0.73 s (2026-12-31).",
   },
   {
     value: "55.8×",
@@ -49,7 +49,7 @@ const receipts = [
   {
     value: "12",
     label: "Ruby platform gems",
-    desc: "Ruby 3.2–4.1 on Linux, macOS and Windows — plus Python, npm, Rust, wasm and a 59-function C ABI.",
+    desc: "Ruby 3.2–4.1 on Linux, macOS and Windows — plus Python (40 PyO3 functions + Session/Set/BatchStream), npm/wasm (38 exports + Session), the Rust crate and a 59-function C ABI.",
   },
   {
     value: "0.34 s",

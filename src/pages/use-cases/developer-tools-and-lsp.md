@@ -56,7 +56,13 @@ grammar drifts from the standard and from the other tools.
   the model with no wire JSON round trip. Wire output is identical to a full
   parse; a whole-document replacement or a failed edit falls back to a fresh
   native parse. The session is exposed as `IncrementalSession` in
-  TypeScript/wasm and `Session` in Python.
+  TypeScript/wasm and `Session` in Python. In the wasm build, `Session` (fixed
+  for wasm32 in engine v2.5.35) re-parses the full source per edit through the
+  walker — parsanol's incremental cache needs a monotonic clock that wasm32
+  lacks — while native targets run the incremental session.
+- **MCP access to the document engines.** `expressir mcp` exposes 21 stdio
+  tools to agent hosts, including `lsp_symbols`, `lsp_inventory` and
+  `lsp_rename_edits` alongside `check`, `format`, `evaluate` and `session`.
 - **Diagnostics and static semantics.** The checker performs static,
   edition-aware semantic checks and expression type checking, with stable note
   ids and clause citations. Dialect selection (`1994` vs `2004`) is available
@@ -69,7 +75,17 @@ grammar drifts from the standard and from the other tools.
   rename edits are available from the bindings too: `lsp_symbols`,
   `lsp_inventory`, `lsp_rename_edits` in Python and TypeScript;
   `interface_dot` renders the interface graph; `schema_compare` and
-  `schema_patch` support structural edits.
+  `schema_patch` support structural edits. The npm package
+  (`@expressir/expressir` 2.5.24) wraps all 38 wasm exports and the wasm
+  `Session` as `IncrementalSession`, and adds
+  `formatWithOptions(wire, noRemarks, keepUntaggedRemarks)` for the formatter's
+  full flag pair — the same pair as Ruby `format_model_hash`.
+- **Distribution artifacts.** expressir-rs v2.5.36 ships `include/expressir.h`
+  with the 59 `expr_*` C ABI functions and the `ExprSession`, `ExprSet` and
+  `ExprBatch` handles; the `Dockerfile` builds a container with the CLI,
+  `libexpressir.so` and the header; `packaging/homebrew/expressir.rb` is a
+  Homebrew formula template. Compile against the header with
+  `cc demo.c -I include -Ltarget/release -lexpressir -o demo`.
 
 Launch the server from the Ruby gem:
 
@@ -88,10 +104,13 @@ inventory = expressir.lsp_inventory(source)
 edits = expressir.lsp_rename_edits(source, "schema.exp")
 ```
 
-An incremental edit session in TypeScript/wasm:
+An incremental edit session and the formatter flags in TypeScript/wasm:
 
 ```ts
-import { IncrementalSession } from "@expressir/expressir";
+import { IncrementalSession, formatWithOptions } from "@expressir/expressir";
+
+// Strip tagged remarks, keep the source's own -- comments.
+const formatted = formatWithOptions(wire, true, true);
 
 const session = new IncrementalSession(source);
 const result = session.applyEdit(startByte, endByte, replacement);
@@ -100,16 +119,6 @@ if (result.ok) {
 }
 session.close();
 ```
-
-## Roadmap
-
-<div class="roadmap-list">
-  <div class="roadmap-item">
-    <strong>MCP server</strong>
-    <span class="roadmap-desc">Agent-callable access to the same parse, check, evaluate and export operations.</span>
-    <span class="tag tag-coral">Roadmap</span>
-  </div>
-</div>
 
 ## Proof and receipts
 
@@ -124,7 +133,8 @@ session.close();
 
 ## Related SDKs
 
-- [Ruby gem and CLI](/sdk/#ruby) — ships `expressir-lsp`
+- [Ruby gem and CLI](/sdk/#ruby) — ships `expressir-lsp` and `expressir mcp`
 - [TypeScript/wasm runtime](/sdk/#typescript) and [Python runtime](/sdk/#python)
+- [MCP server](/sdk/#mcp) and [distribution artifacts](/sdk/#distribution)
 - [LSP reference guide](https://github.com/expressir/expressir/blob/main/docs/_guides/reference/lsp.adoc)
 - [Checker reference guide](https://github.com/expressir/expressir/blob/main/docs/_guides/reference/checker.adoc)

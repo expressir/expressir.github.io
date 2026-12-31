@@ -30,6 +30,21 @@ their own conventions, and the answers are hard to run in CI.
   checks); it exits 1 when any error-severity note fires. `expressir validate ascii`
   enforces 7-bit ASCII outside remarks and suggests replacements. Every checker
   note carries a stable id, a severity, and the ISO 10303-11 clause it enforces.
+- **SARIF 2.1.0 and a composite GitHub Action.** `expressir validate check
+  --format sarif --output expressir.sarif schemas/` emits deterministic SARIF
+  2.1.0 (`--format text | json | sarif`) with stable rule ids, clause citations,
+  `properties.clause` and 1-based line/column regions — sorted results and rules,
+  byte-identical for the same inputs. The repository-root composite `action.yml`
+  installs the gem, runs the check, writes the report, appends a job summary and
+  emits workflow annotations as a fallback when code scanning is unavailable.
+- **Clause-cited validation receipts.** `expressir receipt --no-timestamp
+  schema.exp` writes a canonical JSON receipt recording what was validated, the
+  engine and grammar digests, each finding's ISO 10303-11 clause, and the
+  SHA-256 digest and byte count of every input file. `--sign private.pem` adds an
+  Ed25519 signature; `expressir verify-receipt receipt.json` re-checks the
+  `receipt_digest`, file hashes and findings offline, and
+  `--verify-signature --key public.pem` requires and verifies the signature.
+  Receipts are byte-identical for the same inputs with `--no-timestamp`.
 - **Semantic compare and patch.** `expressir compare BASE REVISED` emits the
   `schema.changes` interchange report and can derive a `PATCH_SCHEMA` from the same
   diff; `expressir patch BASE PATCH` applies it. Modified declarations carry a
@@ -61,11 +76,46 @@ A pull-request gate assembled from the CLI:
 
 ```sh
 expressir validate load schemas/*.exp
-expressir validate check schemas/ --manifest schemas.yml --dialect 2004 --json
+expressir validate check schemas/ --manifest schemas.yml --dialect 2004 --format sarif --output expressir.sarif
 expressir validate ascii schemas/ --recursive
 expressir compare schema-v1.exp schema-v2.exp -o changes.xml --patch patch.exp
 expressir format schema.exp > schema.formatted.exp
+expressir receipt --no-timestamp --dialect 10303-11:2004 --sign private.pem -o receipt.json schemas/*.exp
+expressir verify-receipt --verify-signature --key public.pem receipt.json
 ```
+
+The same check as a composite GitHub Action:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+
+steps:
+  - uses: actions/checkout@v4
+
+  - uses: ruby/setup-ruby@v1
+    with:
+      ruby-version: '3.3'
+
+  - uses: expressir/expressir@v2.5.50
+    with:
+      paths: schemas/**/*.exp
+      dialect: '2004'
+      format: sarif
+      output: expressir.sarif
+
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: expressir.sarif
+```
+
+The action inputs are `paths`, `dialect`, `format`, `output`, `version` (the gem
+version) and `fail-on-error`; outputs are `sarif` and `report`. For EXPRESS-file
+receipts, `receipt` exits 0 once the receipt is written even when findings
+include errors — gate on `verify-receipt` or `summary.ok`; a YAML workspace
+manifest routes to the unified workspace receipt and exits 1 on errors.
 
 ## Roadmap
 
@@ -75,19 +125,18 @@ expressir format schema.exp > schema.formatted.exp
     <span class="roadmap-desc">A managed CI service running the same deterministic checks and receipts for repositories that cannot install a runtime.</span>
     <span class="tag tag-coral">Roadmap</span>
   </div>
-  <div class="roadmap-item">
-    <strong>MCP server</strong>
-    <span class="roadmap-desc">Agent-callable access to the same check, compare and patch operations.</span>
-    <span class="tag tag-coral">Roadmap</span>
-  </div>
 </div>
 
-Neither item is shipped; the commands above run today.
+Hosted validation is the only roadmap item; the commands, SARIF output, GitHub
+Action, receipts and the `expressir mcp` server ship today.
 
 ## Proof and receipts
 
 - **6/6** Part 21 annex fixtures produce byte-identical trees on the compiled PARG
   grammar and the Ruby grammar.
+- SARIF output is deterministic: sorted results and rules produce byte-identical
+  reports for the same inputs; with `--no-timestamp`, receipts are byte-identical
+  and verify offline (digest, file hashes, re-run findings, optional signature).
 - The eengine comparison XML import and the `schema.changes` emission round-trip
   through the importer.
 - The evaluation corpus for typed expressions runs with zero notes across the
@@ -101,6 +150,7 @@ Neither item is shipped; the commands above run today.
 ## Related SDKs
 
 - [Ruby gem and CLI](/sdk/#ruby) — `expressir`, `expressir-lsp`
+- [GitHub Action & SARIF](/sdk/#ci) and [validation receipts](/sdk/#receipts)
 - [Rust crate](/sdk/#rust) and [C ABI](/sdk/#c-abi)
 - [Command-line reference](/guide/) and the
   [toolchain mapping](https://github.com/expressir/expressir/blob/main/docs/_guides/compat/toolchain.adoc)
