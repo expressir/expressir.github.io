@@ -3,7 +3,7 @@
 // (per-action "Load example").
 
 export type Mode = "schema" | "p21";
-export type SchemaAction = "parse" | "format" | "check";
+export type SchemaAction = "parse" | "format" | "check" | "export" | "remarks";
 export type PopulationAction = "inventory" | "validate";
 export type Action = SchemaAction | PopulationAction;
 
@@ -17,7 +17,7 @@ export interface Example {
 }
 
 export const ACTIONS_BY_MODE: Record<Mode, readonly Action[]> = {
-  schema: ["parse", "format", "check"],
+  schema: ["parse", "format", "check", "export", "remarks"],
   p21: ["inventory", "validate"],
 };
 
@@ -120,6 +120,60 @@ END_ENTITY;
 SUBTYPE_CONSTRAINT sc FOR part;
   ABSTRACT SUPERTYPE;
 END_SUBTYPE_CONSTRAINT;
+
+END_SCHEMA;
+`,
+  },
+  export: {
+    label: "Two schemas: geometry (enum, subtype) and survey (select)",
+    source: `SCHEMA geometry;
+
+TYPE color = ENUMERATION OF (red, green, blue);
+END_TYPE;
+
+ENTITY point;
+  x, y : REAL;
+END_ENTITY;
+
+ENTITY circle
+  SUBTYPE OF (point);
+  radius : REAL;
+  shade : color;
+END_ENTITY;
+
+END_SCHEMA;
+
+SCHEMA survey;
+
+TYPE target = SELECT (marker, station);
+END_TYPE;
+
+ENTITY marker;
+  label : STRING;
+  east, north : REAL;
+END_ENTITY;
+
+ENTITY station;
+  code : STRING;
+  elevation : REAL;
+END_ENTITY;
+
+END_SCHEMA;
+`,
+  },
+  remarks: {
+    label: "Plain, tail, tagged, and EXPRESSdoc remarks",
+    source: `SCHEMA demo;
+
+(* A plain block remark. *)
+ENTITY part;
+  name : STRING; -- the display name
+  (*"demo.part" the identity *)
+  (** "wheels.count" number of wheels on the part *)
+  wheels : INTEGER;
+  --- "demo.tail" a tail annotation
+  parent : part;
+END_ENTITY;
 
 END_SCHEMA;
 `,

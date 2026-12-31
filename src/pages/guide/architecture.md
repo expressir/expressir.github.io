@@ -28,8 +28,8 @@ it over a wire contract — nobody reimplements EXPRESS.
   thread-local `expr_last_error()`, and `expr_string_free` for every returned
   string.
 - **wasm** — the same six operations plus the wider 2.5.x surface (LSP
-  inventory, XSD, semantic population typing and validation) behind
-  wasm-bindgen, vendored into
+  inventory, XSD, JSON Schema and OWL/Turtle export, remark scanning, semantic
+  population typing and validation) behind wasm-bindgen, vendored into
   [expressir-ts](https://github.com/expressir/expressir-ts) and the site
   [playground](/playground/), with the pin recorded in `BUILT_FROM`.
 - **PARG artifacts** — grammars ship as checksummed `parsanol-tree/v2`

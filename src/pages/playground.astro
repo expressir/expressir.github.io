@@ -36,7 +36,8 @@ const engineShortCommit = engineCommit.slice(0, 8);
       <p class="page-lede">
         The expressir-rs engine compiled to wasm, running in your browser —
         the same core the ruby, python, C, and TypeScript tiers use. Format and
-        check an EXPRESS schema, or inspect and validate an ISO 10303-21 population.
+        check an EXPRESS schema, export it as JSON Schema or OWL, scan its
+        remarks, or inspect and validate an ISO 10303-21 population.
       </p>
     </header>
 
@@ -67,6 +68,14 @@ const engineShortCommit = engineCommit.slice(0, 8);
               <input type="radio" name="schema-action" value="check" />
               <span>Check</span>
             </label>
+            <label class="seg">
+              <input type="radio" name="schema-action" value="export" />
+              <span>Export</span>
+            </label>
+            <label class="seg">
+              <input type="radio" name="schema-action" value="remarks" />
+              <span>Remarks</span>
+            </label>
           </div>
 
           <div class="segmented pg-action-group" role="radiogroup" aria-label="Population action" data-action-group="p21" hidden>
@@ -96,10 +105,23 @@ const engineShortCommit = engineCommit.slice(0, 8);
             <input type="checkbox" id="opt-remarks" checked />
             <span>Include remarks</span>
           </label>
+        </div>
+        <div class="pg-opt-group" data-options="format remarks">
           <label class="pg-check" title="Treat (** … *) and --- as EXPRESSdoc annotations instead of plain remarks.">
             <input type="checkbox" id="opt-annotations" />
             <span>EXPRESSdoc annotations</span>
           </label>
+        </div>
+        <div class="pg-opt-group" data-options="export">
+          <label class="pg-select-label" for="opt-export-format">Format</label>
+          <select id="opt-export-format" class="pg-select">
+            <option value="json-schema">JSON Schema 2020-12</option>
+            <option value="owl">OWL / Turtle</option>
+          </select>
+          <label class="pg-select-label" for="opt-export-schema">Schema</label>
+          <select id="opt-export-schema" class="pg-select" aria-label="Schema to export">
+            <option value="">Loading engine…</option>
+          </select>
         </div>
         <div class="pg-opt-group" data-options="check" hidden>
           <label class="pg-select-label" for="opt-dialect">Dialect</label>
@@ -168,6 +190,18 @@ const engineShortCommit = engineCommit.slice(0, 8);
 <script>
   import { ACTIONS_BY_MODE, EXAMPLES } from "../data/playground-examples";
   import type { Action, Example, Mode } from "../data/playground-examples";
+  import {
+    exportText,
+    isAnnotationFormat,
+    pickSchema,
+    remarkFormatLabel,
+    scanRemarks,
+    schemaNames,
+    slugName,
+    summarizeJsonSchema,
+    summarizeOwl,
+  } from "../data/playground-engine";
+  import type { ExportFormat, RemarkUnit } from "../data/playground-engine";
 
   interface WasmModule {
     default(input: { module_or_path: string | URL }): Promise<unknown>;
@@ -176,6 +210,9 @@ const engineShortCommit = engineCommit.slice(0, 8);
     format(wire_json: string, no_remarks: boolean): string;
     check(wire_json: string, dialect?: string | null): string;
     parse_schema(source: string): string;
+    json_schema(schema_json: string): string;
+    owl(schema_json: string, base_iri?: string | null): string;
+    scan_remarks(source: string, annotations: boolean): string;
     parse_population(source: string): string;
     parse_population_recovering(source: string): string;
     validate_population(entities_json: string, source: string): string;
@@ -283,6 +320,8 @@ const engineShortCommit = engineCommit.slice(0, 8);
   const remarksOpt = document.getElementById("opt-remarks") as HTMLInputElement;
   const annotationsOpt = document.getElementById("opt-annotations") as HTMLInputElement;
   const dialectOpt = document.getElementById("opt-dialect") as HTMLSelectElement;
+  const exportFormatOpt = document.getElementById("opt-export-format") as HTMLSelectElement;
+  const exportSchemaOpt = document.getElementById("opt-export-schema") as HTMLSelectElement;
   const optionGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-options]"));
   const actionGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-action-group]"));
 
@@ -298,6 +337,8 @@ const engineShortCommit = engineCommit.slice(0, 8);
     parse: "Schema inventory",
     format: "Formatted EXPRESS",
     check: "Diagnostics",
+    export: "Schema export",
+    remarks: "Remarks",
     inventory: "Population inventory",
     validate: "Validation",
   };
@@ -305,6 +346,8 @@ const engineShortCommit = engineCommit.slice(0, 8);
     parse: "parse the schema",
     format: "format the schema",
     check: "check the schema",
+    export: "export the schema",
+    remarks: "scan the remarks",
     inventory: "parse the population",
     validate: "validate the population against the schema",
   };
@@ -354,20 +397,62 @@ const engineShortCommit = engineCommit.slice(0, 8);
       : `${example.label} — Load example`;
   };
 
-  const updateChrome = () => {
+  const exportFormat = (): ExportFormat => (exportFormatOpt.value === "owl" ? "owl" : "json-schema");
+
+  // Keep the Export schema picker in step with the source: names come from
+  // parse_schema so an invalid draft leaves an explicit "No schemas found".
+  function refreshSchemaPicker(reset = false): void {
+    const previous = exportSchemaOpt.value;
+    let names: string[] = [];
+    if (engine && activeAction === "export") {
+      try {
+        names = schemaNames(engine, source.value);
+      } catch {
+        names = [];
+      }
+    }
+    exportSchemaOpt.replaceChildren();
+    if (names.length === 0) {
+      const placeholder = el(
+        "option",
+        undefined,
+        engine ? (activeAction === "export" ? "No schemas found" : "—") : "Loading engine…",
+      );
+      placeholder.value = "";
+      exportSchemaOpt.append(placeholder);
+      exportSchemaOpt.disabled = true;
+      return;
+    }
+    names.forEach((name, index) => {
+      const option = el("option", undefined, name);
+      option.value = String(index);
+      exportSchemaOpt.append(option);
+    });
+    exportSchemaOpt.disabled = false;
+    const keep = Number(previous);
+    if (!reset && Number.isInteger(keep) && keep >= 0 && keep < names.length) {
+      exportSchemaOpt.value = String(keep);
+    } else {
+      exportSchemaOpt.value = "0";
+    }
+  }
+
+  const updateChrome = (resetPicker = false) => {
     const m = mode();
     for (const group of actionGroups) {
       group.hidden = group.dataset.actionGroup !== m;
     }
     p21SchemaPane.hidden = m !== "p21";
     for (const group of optionGroups) {
-      group.hidden = !(m === "schema" && group.dataset.options === activeAction);
+      const actions = (group.dataset.options ?? "").split(/\s+/);
+      group.hidden = !(m === "schema" && actions.includes(activeAction));
     }
     grid.dataset.mode = m;
     modeLabel.textContent = MODE_LABELS[m];
     sourceLabel.textContent = SOURCE_LABELS[m];
     outputLabel.textContent = OUTPUT_LABELS[activeAction];
     refreshExampleNote();
+    refreshSchemaPicker(resetPicker);
   };
 
   // ---- DOM builders (textContent only: engine output is never injected as HTML) ----
@@ -696,6 +781,142 @@ const engineShortCommit = engineCommit.slice(0, 8);
     };
   }
 
+  function executeExport(text: string): Outcome {
+    const wire = parseSchemaWire(text);
+    let picked: ReturnType<typeof pickSchema>;
+    try {
+      picked = pickSchema(wire, Number(exportSchemaOpt.value));
+    } catch (error) {
+      throw new PlaygroundError({ title: "Nothing to export", detail: errorMessage(error) });
+    }
+    const format = exportFormat();
+    let output: string;
+    try {
+      output = exportText(engine!, picked.schemaJson, format);
+    } catch (error) {
+      throw new PlaygroundError({
+        title: format === "owl" ? "OWL export failed" : "JSON Schema export failed",
+        detail: errorMessage(error),
+      });
+    }
+    const scope = picked.count > 1 ? ` (schema ${picked.index + 1} of ${picked.count})` : "";
+    const base = `expressir-${slugName(picked.name)}`;
+    const node = el("div", "pg-result-body");
+    if (format === "owl") {
+      const summary = summarizeOwl(output);
+      node.append(el("p", "pg-summary", `OWL / Turtle export of schema ${picked.name}${scope}`));
+      node.append(
+        statGrid([
+          [summary.classes, "Classes"],
+          [summary.properties, "Properties"],
+          [summary.datatypes, "Datatypes"],
+        ]),
+      );
+      node.append(el("pre", "pg-text", output));
+      return {
+        node,
+        copyText: output,
+        filename: `${base}.owl.ttl`,
+        state: "ok",
+        summarize: (ms) => `Exported OWL in ${ms} ms`,
+      };
+    }
+    const summary = summarizeJsonSchema(output);
+    let pretty = output;
+    try {
+      pretty = JSON.stringify(JSON.parse(output), null, 2);
+    } catch {
+      /* the engine emits JSON; show it as returned if it ever does not parse */
+    }
+    node.append(el("p", "pg-summary", `JSON Schema 2020-12 export of schema ${picked.name}${scope}`));
+    node.append(
+      statGrid([
+        [summary.definitions, "Definitions"],
+        [summary.rootTypes, "Root types"],
+      ]),
+    );
+    node.append(el("pre", "pg-text", pretty));
+    return {
+      node,
+      copyText: pretty,
+      filename: `${base}.schema.json`,
+      state: "ok",
+      summarize: (ms) => `Exported JSON Schema in ${ms} ms`,
+    };
+  }
+
+  function executeRemarks(text: string): Outcome {
+    const annotations = annotationsOpt.checked;
+    let remarks: RemarkUnit[];
+    try {
+      remarks = scanRemarks(engine!, text, annotations);
+    } catch (error) {
+      throw new PlaygroundError({ title: "Remark scan failed", detail: errorMessage(error) });
+    }
+    const tagged = remarks.filter((remark) => !!remark.tag).length;
+    const annotationCount = remarks.filter((remark) => isAnnotationFormat(remark.format)).length;
+    const node = el("div", "pg-result-body");
+    if (remarks.length === 0) {
+      const empty = el("div", "pg-empty pg-empty-ok");
+      empty.append(el("p", "pg-empty-title", "No remarks"));
+      empty.append(
+        el(
+          "p",
+          "pg-muted",
+          annotations
+            ? "The source contains no -- or (* *) remarks or EXPRESSdoc annotations."
+            : "The source contains no -- or (* *) remarks.",
+        ),
+      );
+      node.append(empty);
+    } else {
+      node.append(
+        el(
+          "p",
+          "pg-summary",
+          [
+            `${remarks.length} ${pluralWord(remarks.length, "remark")}`,
+            `${tagged} tagged`,
+            `${annotationCount} ${pluralWord(annotationCount, "annotation")}`,
+          ].join(" · "),
+        ),
+      );
+      const list = el("ul", "pg-findings");
+      for (const remark of remarks) {
+        const item = el("li", "pg-finding");
+        const head = el("div", "pg-finding-head");
+        head.append(
+          el(
+            "span",
+            isAnnotationFormat(remark.format) ? "tag tag-blue" : "tag",
+            remarkFormatLabel(remark.format),
+          ),
+        );
+        if (remark.tag) head.append(el("code", "pg-finding-id", remark.tag));
+        head.append(el("span", "pg-finding-meta", `line ${remark.line}`));
+        head.append(
+          el("span", "pg-finding-meta", `bytes ${remark.position}–${remark.end_position}`),
+        );
+        item.append(head);
+        item.append(el("p", "pg-finding-message", remark.text));
+        list.append(item);
+      }
+      node.append(list);
+    }
+    const copyText = JSON.stringify(remarks, null, 2);
+    node.append(rawJson(copyText));
+    return {
+      node,
+      copyText,
+      filename: "expressir-remarks.json",
+      state: "ok",
+      summarize: (ms) =>
+        remarks.length === 0
+          ? `No remarks in ${ms} ms`
+          : `${remarks.length} ${pluralWord(remarks.length, "remark")} in ${ms} ms`,
+    };
+  }
+
   function executeInventory(text: string): Outcome {
     const inventory = JSON.parse(parsePopulation(text)) as PopulationInventory;
     const node = el("div", "pg-result-body");
@@ -924,6 +1145,10 @@ const engineShortCommit = engineCommit.slice(0, 8);
         return executeFormat(text);
       case "check":
         return executeCheck(text);
+      case "export":
+        return executeExport(text);
+      case "remarks":
+        return executeRemarks(text);
       case "inventory":
         return executeInventory(text);
       case "validate":
@@ -1054,7 +1279,7 @@ const engineShortCommit = engineCommit.slice(0, 8);
     activeAction = next;
     if (previousWasExample) {
       applyExample(EXAMPLES[next], m);
-      updateChrome();
+      updateChrome(true);
       resetOutput(
         `Example loaded — press Run to ${RUN_VERBS[next]}.`,
         ready ? "Example loaded" : "Loading engine…",
@@ -1071,12 +1296,14 @@ const engineShortCommit = engineCommit.slice(0, 8);
   const onSourceInput = () => {
     drafts[activeMode] = { source: source.value, schema: schemaSource.value };
     refreshExampleNote();
+    if (activeAction === "export") refreshSchemaPicker();
   };
 
   runButton.addEventListener("click", run);
 
   exampleButton.addEventListener("click", () => {
     applyExample(EXAMPLES[activeAction], activeMode);
+    refreshSchemaPicker(true);
     refreshExampleNote();
     resetOutput(
       `Example loaded — press Run to ${RUN_VERBS[activeAction]}.`,
@@ -1114,7 +1341,11 @@ const engineShortCommit = engineCommit.slice(0, 8);
   downloadButton.addEventListener("click", () => {
     if (!lastResult?.filename) return;
     const { text, filename } = lastResult;
-    const type = filename.endsWith(".json") ? "application/json" : "text/plain";
+    const type = filename.endsWith(".json")
+      ? "application/json"
+      : filename.endsWith(".ttl")
+        ? "text/turtle"
+        : "text/plain";
     const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
     const link = document.createElement("a");
     link.href = url;
@@ -1169,6 +1400,7 @@ const engineShortCommit = engineCommit.slice(0, 8);
       ready = true;
       runButton.disabled = false;
       refreshExampleNote();
+      refreshSchemaPicker();
       setStatus("ready", "Engine loaded");
     } catch (error) {
       const node = el("div", "pg-result-body pg-error");

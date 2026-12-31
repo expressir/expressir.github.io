@@ -58,6 +58,10 @@ The playground runs the expressir-rs engine compiled to wasm, vendored in
 `public/wasm/BUILT_FROM` pins the expressir-rs commit and records the build
 command; the playground footer reads it at build time.
 
+The schema mode offers Parse, Format, Check, Export (JSON Schema 2020-12 and
+OWL/Turtle via `json_schema` and `owl`) and Remarks (`scan_remarks`); the
+population mode offers Inventory and Validate.
+
 To refresh the vendored engine from an expressir-rs release tag:
 
 ```bash
