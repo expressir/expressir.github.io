@@ -1,0 +1,341 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { MCP_TOOL_COUNT, mcpToolGroups, mcpTools } from "../data/mcp-tools";
+import { projects } from "../data/projects";
+
+const expressirProject = projects.find((project) => project.name === "expressir");
+const expressirVersion = expressirProject?.version ?? "2.5.50";
+
+const facts = [
+  {
+    value: String(MCP_TOOL_COUNT),
+    label: "Agent tools",
+    desc: "Deterministic, schema-grounded operations over five domains — parse, check, validate, evaluate, diff and edit.",
+  },
+  {
+    value: "stdio",
+    label: "Transport",
+    desc: "Newline-delimited JSON-RPC 2.0 on stdin and stdout. Nothing else is written to stdout.",
+  },
+  {
+    value: "2",
+    label: "Protocol versions",
+    desc: "2025-03-26 and 2024-11-05 are echoed when requested; any other version is answered with 2025-03-26.",
+  },
+  {
+    value: "0",
+    label: "Network requests",
+    desc: "Runs locally in the Ruby gem. No hosted endpoint, no outbound connection, no files written.",
+  },
+];
+
+const reasons = [
+  {
+    title: "Same engine, same answer",
+    body: "Every tool calls the shipped Expressir engine and returns the same JSON the CLI, Ruby, Rust, Python, TypeScript/wasm and C ABI surfaces use. The same input produces the same output, so an agent's tool call and a CI gate agree.",
+  },
+  {
+    title: "Clause-cited diagnostics",
+    body: "check runs the semantic checker — eeng check-p11 notes, expression type checks and 1994/2004 dialect diagnostics — and returns clause-cited findings with a stable id, severity and schema.",
+  },
+  {
+    title: "Schema-grounded, not guessed",
+    body: "Ground an agent with parse_schema, schema_inventory and check, hand it a machine-readable contract through interop (JSON Schema 2020-12, OWL 2 Turtle), and validate every change with validate_population, validate_population_semantic, type_population and evaluate.",
+  },
+  {
+    title: "Read-only by construction",
+    body: "Tools accept EXPRESS source text or path/paths read from disk; no tool writes files, opens a network connection, or keeps state beyond an in-memory edit session. Tool failures return isError: true with the message.",
+  },
+  {
+    title: "Fast edit loops",
+    body: "session keeps an incremental document across calls: 0.26 s for an edit plus wire output, against ~3.6 s for a full 136-file SRL parse/normalize/extract pipeline (2026-12-31 receipt).",
+  },
+  {
+    title: "Native or pure-Ruby lanes",
+    body: "Tools use the native expressir-core extension when it is available and fall back to the Ruby engine otherwise. Both lanes are supported across parse, check, format, population validation, compare, patch, interop, evaluation, P28, remarks, sessions, coverage, concat/flatten and the LSP tools.",
+  },
+];
+
+const mcpConfig = `{
+  "mcpServers": {
+    "expressir": {
+      "command": "expressir",
+      "args": ["mcp"]
+    }
+  }
+}`;
+
+const smokeTest = `printf '%s\\n' \\
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}' \\
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \\
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \\
+  | expressir mcp`;
+
+const workflowSteps = [
+  {
+    title: "Check the schema before editing",
+    body: "The agent asks the checker what is wrong — and what would break — under a target edition. Findings carry a stable id, severity, schema and message.",
+    call: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check","arguments":{"source":"SCHEMA demo; ENTITY part; name : STRING; END_ENTITY; END_SCHEMA;","dialect":"2004"}}}',
+    note: "Returns valid, errors, warnings and the full notes list.",
+  },
+  {
+    title: "Validate the population against the schema",
+    body: "Clause 12 exchange-structure validation first, then WHERE rules over subtypes, UNIQUE and global RULE checks, and ISO 10303-11 9.2.5 instance typing.",
+    call: '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"validate_population","arguments":{"schema_path":"demo.exp","population_path":"demo.p21"}}}',
+    note: "Follow with validate_population_semantic for rules and type_population for instance typing.",
+  },
+  {
+    title: "Compute the diff and derive a patch",
+    body: "Compare base and revised schemas for per-delta op, path and breaking-vs-additive classification; patch: true also returns the derived PATCH_SCHEMA, which patch applies to a base schema.",
+    call: '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"compare","arguments":{"base_path":"demo-v1.exp","revised_path":"demo-v2.exp","patch":true}}}',
+    note: "The diff, the classification and the patch text all come from one deterministic engine.",
+  },
+];
+---
+
+<Base
+  title="MCP server — Expressir"
+  description="expressir mcp: a stdio Model Context Protocol server with 21 deterministic, schema-grounded tools for EXPRESS (ISO 10303-11) and STEP (ISO 10303-21/28) agents — install, MCP client config, the full tool catalog and an agent workflow."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Agent surface · stdio MCP</p>
+      <h1 class="page-title">Expressir MCP server</h1>
+      <p class="page-lede">
+        <code>expressir mcp</code> starts a Model Context Protocol server over stdio and
+        exposes {MCP_TOOL_COUNT} deterministic, schema-grounded tools to agent hosts, IDEs
+        and chat tools: parse, clause-cited check, format, population validation and
+        typing, evaluation, interop exports, compare, patch, Part 28, remarks, incremental
+        edit sessions and the LSP document engines. Shipped in expressir {expressirVersion};
+        local-only, no network access.
+      </p>
+      <div class="hero-actions">
+        <a href="#setup" class="btn btn-primary">
+          Install &amp; configure
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/validate/" class="btn btn-secondary">Browser validator</a>
+        <a
+          href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener"
+        >
+          MCP guide
+          <Icon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+    </header>
+
+    <section aria-label="MCP server facts">
+      <div class="trust-strip">
+        {facts.map((fact) => (
+          <div class="trust-item">
+            <span class="trust-value">{fact.value}</span>
+            <span class="trust-label">{fact.label}</span>
+            <p class="trust-desc">{fact.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="setup" aria-labelledby="setup-title" style="margin-top: clamp(2.5rem, 5vw, 4rem)">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Setup</p>
+        <h2 id="setup-title" class="section-title">Install and point a client at it</h2>
+        <p class="section-desc">
+          The server is a subcommand of the Ruby gem. Install the gem, then give your MCP
+          client the command and arguments.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>1 · Install the gem</h3>
+          <p>
+            <code>expressir mcp</code> ships in expressir {expressirVersion} as 12 prebuilt
+            platform gems for Ruby 3.2–4.1.
+          </p>
+          <pre class="sdk-install" style="margin-top: 0.7rem"><code>gem install expressir</code></pre>
+        </div>
+        <div class="pillar">
+          <h3>2 · Configure the MCP client</h3>
+          <p>Most MCP clients take a command and arguments (stdio transport):</p>
+          <pre class="sdk-install" style="margin-top: 0.7rem"><code>{mcpConfig}</code></pre>
+        </div>
+        <div class="pillar">
+          <h3>3 · Smoke test on stdin</h3>
+          <p>Send newline-delimited JSON-RPC 2.0 lines and read one JSON object per line back:</p>
+          <pre class="sdk-install" style="margin-top: 0.7rem"><code>{smokeTest}</code></pre>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Protocol and safety.</strong> The server implements <code>initialize</code>,
+        <code>ping</code>, <code>tools/list</code> and <code>tools/call</code>;
+        <code>notifications/initialized</code> is accepted silently. Successful calls return
+        one text content block whose text is a JSON document. Tool input and engine
+        failures return a result with <code>isError: true</code> and the error message;
+        unknown methods, unknown tools, invalid requests and malformed JSON return JSON-RPC
+        errors. Only protocol messages go to stdout — diagnostics go to stderr. Tools read
+        the files named by <code>path</code> / <code>paths</code> arguments and write
+        nothing; the server opens no network connection.
+      </div>
+    </section>
+
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Tool catalog</p>
+        <h2 id="tools-title" class="section-title">{MCP_TOOL_COUNT} tools across five domains</h2>
+        <p class="section-desc">
+          Every tool returns a JSON object as the text of its single content block.
+          Single-schema tools accept <code>source</code> (EXPRESS text) or <code>path</code>
+          (a file on disk), plus <code>paths</code> for a repository; multi-input tools use
+          role-prefixed keys such as <code>schema_source</code>,
+          <code>population_source</code>, <code>base_path</code> and
+          <code>revised_source</code>.
+        </p>
+      </header>
+
+      {mcpToolGroups.map((group) => (
+        <div class="mcp-group">
+          <h3 class="mcp-group-title">
+            {group.title}
+            <span class="pg-count">{group.tools.length}</span>
+          </h3>
+          <p class="mcp-group-blurb">{group.blurb}</p>
+          <div class="table-scroll">
+            <table class="cmp-table mcp-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.tools.map((tool) => (
+                  <tr>
+                    <th scope="row"><code>{tool.name}</code></th>
+                    <td>{tool.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="section" id="why" aria-labelledby="why-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Why these tools</p>
+        <h2 id="why-title" class="section-title">Deterministic semantics for agents</h2>
+        <p class="section-desc">
+          An agent editing a schema or a Part 21 file needs an answer it can rely on —
+          the same answer a reviewer or a CI gate gets.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        {reasons.map((reason) => (
+          <div class="pillar">
+            <h3>{reason.title}</h3>
+            <p>{reason.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Workflow</p>
+        <h2 id="workflow-title" class="section-title">An agent loop in three calls</h2>
+        <p class="section-desc">
+          Each line below is one <code>tools/call</code> message on stdin. The agent reads
+          the JSON result, edits, and calls again — the engine, not the model, decides.
+        </p>
+      </header>
+
+      <div class="mcp-workflow">
+        {workflowSteps.map((step, index) => (
+          <div class="mcp-step">
+            <div class="mcp-step-head">
+              <span class="mcp-step-num" aria-hidden="true">{index + 1}</span>
+              <h3>{step.title}</h3>
+            </div>
+            <p class="mcp-step-body">{step.body}</p>
+            <pre class="sdk-install mcp-call"><code>{step.call}</code></pre>
+            <p class="mcp-step-note">{step.note}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="qs-note">
+        No Ruby runtime on the machine? The
+        <a href="/validate/">browser validator</a> runs the same expressir-rs wasm engine
+        in your tab and generates a deterministic receipt, and the
+        <a href="/playground/">playground</a> exposes the same core for parse, format,
+        check, export and remarks.
+      </p>
+    </section>
+
+    <section class="section" id="links" aria-labelledby="links-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Go deeper</p>
+        <h2 id="links-title" class="section-title">Guide, SDKs and use case</h2>
+      </header>
+
+      <div class="hub-grid">
+        <a
+          class="hub-card"
+          href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/mcp-server.adoc"
+          target="_blank"
+          rel="noopener"
+        >
+          <strong>MCP server guide</strong>
+          <span>Protocol, transports, the tool catalog, examples and the error contract.</span>
+        </a>
+        <a class="hub-card" href="/sdk/#mcp">
+          <strong>SDKs &amp; install</strong>
+          <span>The gem, CLI, LSP server, bindings and the MCP surface — install snippets and capability matrix.</span>
+        </a>
+        <a class="hub-card" href="/use-cases/ai-and-mcp-agents/">
+          <strong>AI &amp; MCP agents use case</strong>
+          <span>Why agentic engineering needs a deterministic, schema-grounded semantic layer.</span>
+        </a>
+        <a class="hub-card" href="/validate/">
+          <strong>Browser validator</strong>
+          <span>Check a schema and a Part 21 population offline, and generate a deterministic receipt.</span>
+        </a>
+      </div>
+
+      <div class="callout">
+        <strong>Scope.</strong> <code>expressir mcp</code> is a local stdio server in the
+        Ruby gem — not a hosted service. Signed validation receipts, SARIF output and the
+        GitHub Action are CLI surfaces; <a href="/validate/">/validate/</a> runs the
+        expressir-rs wasm build entirely in the browser. The server ships
+        {mcpTools.length} tools today.
+      </div>
+    </section>
+
+    <section class="cta-band" aria-label="Next steps">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Next step</p>
+        <h2>Hand your agent the engine</h2>
+        <p>
+          Install <code>expressir</code>, point your MCP client at <code>expressir mcp</code>,
+          and let the agent check, validate and diff against the same core CI uses.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="/sdk/#mcp" class="btn btn-primary">
+          SDKs &amp; install
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/validate/" class="btn btn-secondary">Browser validator</a>
+        <a href="/use-cases/ai-and-mcp-agents/" class="btn btn-ghost">AI &amp; MCP use case</a>
+      </div>
+    </section>
+  </div>
+</Base>

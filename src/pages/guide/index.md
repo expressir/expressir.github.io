@@ -80,4 +80,6 @@ TypeScript/wasm and C.
 - [Standards and conformance](/standards/) — what is covered today, the corpus, the scoreboard and the roadmap.
 - [Why Expressir](/why/) — positioning, receipts and how it relates to other tools.
 - [Playground](/playground/) — format, check and export an EXPRESS schema (JSON Schema, OWL), scan its remarks, or inspect and validate an ISO 10303-21 population, with the engine compiled to wasm in your browser.
+- [Browser validator](/validate/) — check a schema and Part 21 population offline, generate a deterministic canonical JSON receipt with SHA-256 digests, and verify a receipt against the current inputs.
+- [MCP server](/mcp/) — `expressir mcp`: the 21-tool stdio MCP server, client configuration, tool catalog and an agent workflow.
 - [Blog](/blog/) — releases and announcements.

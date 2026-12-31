@@ -37,7 +37,9 @@ const engineShortCommit = engineCommit.slice(0, 8);
         The expressir-rs engine compiled to wasm, running in your browser —
         the same core the ruby, python, C, and TypeScript tiers use. Format and
         check an EXPRESS schema, export it as JSON Schema or OWL, scan its
-        remarks, or inspect and validate an ISO 10303-21 population.
+        remarks, or inspect and validate an ISO 10303-21 population. Need a
+        portable result? <a href="/validate/">Open the validator</a> to check a
+        schema and population and generate a deterministic receipt.
       </p>
     </header>
 
@@ -175,6 +177,9 @@ const engineShortCommit = engineCommit.slice(0, 8);
     <footer class="pg-foot" aria-label="Engine build">
       <p class="pg-hint">
         The wasm engine runs entirely in this browser tab — nothing is sent to a server.
+        <a href="/validate/">Validate and generate a receipt</a>
+        <span aria-hidden="true">·</span>
+        <a href="/mcp/">MCP server</a>
       </p>
       <p class="pg-engine">
         Engine <a href="https://github.com/expressir/expressir-rs" target="_blank" rel="noopener">{engineVersion}</a>

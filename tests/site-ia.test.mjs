@@ -143,7 +143,7 @@ function findTarget(pathname) {
 }
 
 describe("Information architecture: navigation and footer", () => {
-  it("renders the eight primary navigation links in order", () => {
+  it("renders the nine primary navigation links in order", () => {
     const header = read("src/components/SiteHeader.astro");
     const expected = [
       ["/", "Home"],
@@ -152,6 +152,7 @@ describe("Information architecture: navigation and footer", () => {
       ["/standards/", "Standards"],
       ["/guide/", "Docs"],
       ["/playground/", "Playground"],
+      ["/validate/", "Validate"],
       ["/blog/", "Blog"],
       ["/about/", "About"],
     ];

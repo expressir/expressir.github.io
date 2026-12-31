@@ -1,0 +1,1280 @@
+---
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { projects } from "../data/projects";
+import { DEFAULT_VALIDATION_EXAMPLE, VALIDATION_EXAMPLES } from "../data/validate-examples";
+
+// The vendored wasm pin lives beside the engine in public/wasm/BUILT_FROM.
+// Read it at build time so the page and receipts show exactly what shipped.
+let engineCommit = "unknown";
+let engineVersion = "v0.0.0";
+let engineBuild = "wasm-pack build --release --target web";
+try {
+  const builtFrom = readFileSync(resolve(process.cwd(), "public/wasm/BUILT_FROM"), "utf8");
+  const lines = builtFrom
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines[0]) engineCommit = lines[0];
+  if (lines.length > 1) {
+    const rest = lines.slice(1).join(" ").replace(/^built with:\s*/i, "");
+    const version = /expressir-rs\s+(v\d+(?:\.\d+)*)/.exec(rest);
+    if (version) engineVersion = version[1];
+    engineBuild = rest.replace(/\s*\(expressir-rs\s+v[^)]*\)\s*$/, "").trim() || engineBuild;
+  }
+} catch {
+  /* BUILT_FROM is optional at render time; the footer falls back to the defaults. */
+}
+const engineShortCommit = engineCommit.slice(0, 8);
+const expressirProject = projects.find((project) => project.name === "expressir");
+const toolVersion = expressirProject?.version || "unknown";
+---
+
+<Base
+  title="Validate — browser validator and deterministic receipt"
+  description="Validate an EXPRESS schema and an optional ISO 10303-21 population in your browser with the expressir-rs wasm engine, then generate a deterministic canonical JSON receipt with SHA-256 digests and verify a receipt offline. Same engine, nothing uploaded."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Browser validator</p>
+      <h1 class="page-title">Validate</h1>
+      <p class="page-lede">
+        Check an EXPRESS schema and validate an optional ISO 10303-21 population against
+        it using the expressir-rs wasm engine in this browser tab — the same Rust core
+        the CLI and bindings use, running offline. Nothing is uploaded. Generate a
+        deterministic canonical JSON receipt with SHA-256 content digests, or load a
+        receipt and re-run the validation to verify it.
+      </p>
+      <div class="hero-actions">
+        <a href="/playground/" class="btn btn-secondary">Open the playground</a>
+        <a
+          href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener"
+        >
+          CLI receipts guide
+          <Icon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+    </header>
+
+    <section
+      class="pg-shell"
+      id="val-app"
+      aria-label="Browser validator"
+      data-tool-name="expressir"
+      data-tool-version={toolVersion}
+      data-engine-name="expressir-rs"
+      data-engine-version={engineVersion}
+      data-engine-commit={engineCommit}
+      data-engine-build={engineBuild}
+    >
+      <div class="pg-toolbar">
+        <div class="pg-toolbar-modes">
+          <div class="pg-opt-group">
+            <label class="pg-select-label" for="val-example">Example</label>
+            <select id="val-example" class="pg-select" aria-label="Load an example">
+              {VALIDATION_EXAMPLES.map((example) => (
+                <option value={example.id}>{example.label}</option>
+              ))}
+            </select>
+          </div>
+          <div class="pg-opt-group">
+            <label class="pg-select-label" for="val-dialect">Dialect</label>
+            <select id="val-dialect" class="pg-select">
+              <option value="">ISO 10303-11 edition 2 (default)</option>
+              <option value="1994">ISO 10303-11:1994 (edition 1)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pg-actions">
+          <button id="val-run" class="btn btn-primary pg-run" type="button" disabled>
+            Validate
+            <kbd id="val-kbd">⌘↵</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="pg-options">
+        <p class="pg-example-note">
+          <span class="pg-opt-label">Engine</span>
+          <span id="val-engine-note">Loading engine…</span>
+        </p>
+      </div>
+
+      <div class="pg-grid val-grid">
+        <div class="pg-pane pg-editor val-editor">
+          <div class="pg-subpane val-subpane">
+            <div class="pane-head">
+              <label class="pane-title" for="val-schema">EXPRESS schema</label>
+              <span class="pane-mode">required</span>
+            </div>
+            <textarea id="val-schema" spellcheck="false" autocomplete="off" autocapitalize="off">{DEFAULT_VALIDATION_EXAMPLE.schema}</textarea>
+          </div>
+          <div class="pg-subpane val-subpane">
+            <div class="pane-head">
+              <label class="pane-title" for="val-population">ISO 10303-21 population</label>
+              <span class="pane-mode">optional</span>
+            </div>
+            <textarea id="val-population" spellcheck="false" autocomplete="off" autocapitalize="off">{DEFAULT_VALIDATION_EXAMPLE.population}</textarea>
+          </div>
+        </div>
+
+        <div class="pg-pane pg-output">
+          <div class="pane-head">
+            <span class="pane-title">Results</span>
+            <span class="pg-status" id="val-status" role="status" data-state="loading">Loading engine…</span>
+            <div class="pg-output-tools">
+              <button id="val-copy" class="pg-copy" type="button" disabled>Copy</button>
+            </div>
+          </div>
+          <div id="val-results" class="pg-result" aria-live="polite" tabindex="0" data-state="loading">
+            <p class="pg-placeholder">Loading the engine…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="val-receipt" aria-labelledby="val-receipt-title">
+      <header class="val-receipt-head">
+        <div>
+          <h2 id="val-receipt-title" class="val-receipt-title">Deterministic receipt</h2>
+          <p class="val-receipt-desc">
+            Canonical JSON — recursively sorted keys, UTF-8, compact separators. The
+            <code>receipt_digest</code> is the SHA-256 of the receipt without
+            <code>receipt_digest</code> and <code>signature</code>; same inputs plus the
+            same engine build produce the same bytes, with no timestamp. The receipt
+            records the site's Expressir release (<code>{toolVersion}</code>) and the exact
+            vendored wasm build (<code>expressir-rs {engineVersion}</code>, commit
+            <code>{engineShortCommit}</code>). Signing is CLI-only: generate and sign an
+            Ed25519 receipt with
+            <a
+              href="https://github.com/expressir/expressir/blob/main/docs/_guides/cli/validation-receipts.adoc"
+              target="_blank"
+              rel="noopener">expressir receipt --sign</a
+            >. This browser receipt covers the schema checker and Part 21 validation; the
+            CLI adds ISO 10303-11 clause citations, file paths and optional signatures.
+          </p>
+        </div>
+        <div class="hero-actions val-receipt-actions">
+          <button id="receipt-generate" class="btn btn-primary" type="button" disabled>
+            Generate receipt
+          </button>
+          <button id="receipt-copy" class="btn btn-secondary" type="button" disabled>Copy JSON</button>
+          <button id="receipt-download" class="btn btn-secondary" type="button" disabled>Download</button>
+        </div>
+      </header>
+      <p id="receipt-status" class="val-receipt-status" role="status" aria-live="polite" data-state="idle">
+        Run a validation, then generate the receipt.
+      </p>
+      <pre id="receipt-output" class="pg-raw-json val-receipt-json" tabindex="0" aria-label="Generated receipt JSON"></pre>
+
+      <div class="val-verify-panel">
+        <h3 class="val-verify-title">Verify a receipt</h3>
+        <p class="val-verify-desc">
+          Load a <code>expressir-receipt.json</code> file or paste receipt JSON, then
+          re-run validation on the inputs above. The receipt is verified when the recorded
+          digest matches its own body and the current inputs match the content digests,
+          dialect, findings, population results and summary.
+        </p>
+        <div class="val-verify-controls">
+          <input
+            id="receipt-file"
+            class="sr-only val-file-input"
+            type="file"
+            accept="application/json,.json"
+          />
+          <label for="receipt-file" class="btn btn-secondary val-file-label">Load receipt file</label>
+          <button id="receipt-verify" class="btn btn-primary" type="button" disabled>Verify receipt</button>
+        </div>
+        <label class="sr-only" for="receipt-paste">Receipt JSON to verify</label>
+        <textarea
+          id="receipt-paste"
+          class="val-paste"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder="Paste an expressir-receipt.json document here, or load a file above."
+        ></textarea>
+        <div id="receipt-verify-result" class="val-verify-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="pg-foot" aria-label="Engine build and related tools">
+      <p class="pg-hint">
+        Browser-side validation — the same expressir-rs engine, offline in this tab.
+        Nothing is uploaded and no keys enter the browser. Signed receipts and SARIF
+        output come from the CLI.
+      </p>
+      <p class="pg-engine">
+        Engine <a href="https://github.com/expressir/expressir-rs" target="_blank" rel="noopener">expressir-rs {engineVersion}</a>
+        <span aria-hidden="true">·</span>
+        commit <code>{engineShortCommit}</code>
+        <span aria-hidden="true">·</span>
+        built with <code>{engineBuild}</code>
+        <span aria-hidden="true">·</span>
+        <a href="/playground/">Playground</a>
+        <span aria-hidden="true">·</span>
+        <a href="/mcp/">MCP server</a>
+      </p>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  import { VALIDATION_EXAMPLES, validationExampleById } from "../data/validate-examples";
+  import {
+    buildReceipt,
+    canonicalJson,
+    normalizeFindings,
+    normalizePopulationReport,
+    summarize,
+    utf8Bytes,
+    verifyReceipt,
+  } from "../lib/receipt";
+  import type {
+    BuildIdentity,
+    CheckerFinding,
+    Dialect,
+    PopulationReport,
+    SemanticNote,
+    TypingIssue,
+    TypingReport,
+    VerifyOutcome,
+  } from "../lib/receipt";
+
+  interface WasmModule {
+    default(input: { module_or_path: string | URL }): Promise<unknown>;
+    wire_schema(source: string): string;
+    attach_remarks(wire_json: string, source: string, annotations: boolean): string;
+    check(wire_json: string, dialect?: string | null): string;
+    parse_schema(source: string): string;
+    parse_population(source: string): string;
+    parse_population_recovering(source: string): string;
+    validate_population(entities_json: string, source: string): string;
+    validate_population_semantic(schema_wire: string, schema_index: number, source: string): string;
+    type_population(schema_wire: string, schema_index: number, source: string): string;
+  }
+
+  interface SchemaSummary {
+    name: string;
+    entities: { name: string; attributes: string[] }[];
+  }
+
+  interface PopulationInventory {
+    file_schemas: string[];
+    records: { id: number; keyword: string; complex: boolean }[];
+    anchors: [string, string][];
+    references: string[];
+  }
+
+  interface Verdict {
+    valid: boolean;
+    errors: string[];
+  }
+
+  interface SemanticReport {
+    notes: SemanticNote[];
+  }
+
+  interface TypeReport {
+    results: { id: number; entities: string[]; issues: string[] }[];
+  }
+
+  interface RecoveryEnvelope {
+    ok: boolean;
+    error: null | {
+      offset: number;
+      line: number;
+      column: number;
+      expected: string[];
+      code: string;
+      rule_path: string[];
+      message: string;
+      severity: string;
+    };
+    resyncs: { offset: number; end: number }[];
+    partial_records: unknown[];
+    partial_references: unknown[];
+  }
+
+  interface Diagnostic {
+    title: string;
+    location?: string;
+    frame?: string;
+    detail?: string;
+    expected?: string[];
+    context?: string;
+    notes?: string[];
+  }
+
+  class ValidationError extends Error {
+    diagnostic: Diagnostic;
+
+    constructor(diagnostic: Diagnostic) {
+      super(diagnostic.title);
+      this.diagnostic = diagnostic;
+    }
+  }
+
+  interface ValidationResult {
+    findings: CheckerFinding[];
+    population: PopulationReport | null;
+    schemas: SchemaSummary[];
+    entities: string[];
+  }
+
+  // Build the wasm URL at runtime from the site origin so the bundler leaves
+  // public/wasm/ alone and `astro dev` serves the same files as production.
+  const engineBase = new URL(`${import.meta.env.BASE_URL}wasm/`, window.location.origin).href;
+
+  const appEl = document.getElementById("val-app") as HTMLElement;
+  const exampleSelect = document.getElementById("val-example") as HTMLSelectElement;
+  const dialectSelect = document.getElementById("val-dialect") as HTMLSelectElement;
+  const runButton = document.getElementById("val-run") as HTMLButtonElement;
+  const runKbd = document.getElementById("val-kbd") as HTMLElement;
+  const engineNote = document.getElementById("val-engine-note") as HTMLElement;
+  const schemaInput = document.getElementById("val-schema") as HTMLTextAreaElement;
+  const populationInput = document.getElementById("val-population") as HTMLTextAreaElement;
+  const resultsEl = document.getElementById("val-results") as HTMLElement;
+  const statusEl = document.getElementById("val-status") as HTMLElement;
+  const copyResultButton = document.getElementById("val-copy") as HTMLButtonElement;
+  const generateButton = document.getElementById("receipt-generate") as HTMLButtonElement;
+  const receiptCopyButton = document.getElementById("receipt-copy") as HTMLButtonElement;
+  const receiptDownloadButton = document.getElementById("receipt-download") as HTMLButtonElement;
+  const receiptFileInput = document.getElementById("receipt-file") as HTMLInputElement;
+  const receiptPaste = document.getElementById("receipt-paste") as HTMLTextAreaElement;
+  const verifyButton = document.getElementById("receipt-verify") as HTMLButtonElement;
+  const receiptStatus = document.getElementById("receipt-status") as HTMLElement;
+  const receiptOutput = document.getElementById("receipt-output") as HTMLElement;
+  const verifyResult = document.getElementById("receipt-verify-result") as HTMLElement;
+
+  const readBuildIdentity = (): BuildIdentity => {
+    const data = appEl.dataset;
+    return {
+      tool: { name: data.toolName || "expressir", version: data.toolVersion || "unknown" },
+      engine: {
+        name: data.engineName || "expressir-rs",
+        version: data.engineVersion || "unknown",
+        commit: data.engineCommit || "unknown",
+        build: data.engineBuild || "unknown",
+      },
+    };
+  };
+  const buildIdentity = readBuildIdentity();
+
+  let engine: WasmModule | null = null;
+  let ready = false;
+  let running = false;
+  let lastResultCopy: string | null = null;
+  let lastReceiptJson = "";
+
+  const setStatus = (state: string, text: string) => {
+    statusEl.dataset.state = state;
+    statusEl.textContent = text;
+  };
+
+  const setReceiptStatus = (state: string, text: string) => {
+    receiptStatus.dataset.state = state;
+    receiptStatus.textContent = text;
+  };
+
+  const dialectValue = (): Dialect => (dialectSelect.value === "1994" ? "1994" : "default");
+
+  const pluralWord = (count: number, singular: string, plural = `${singular}s`) =>
+    count === 1 ? singular : plural;
+
+  const errorMessage = (error: unknown): string => {
+    if (typeof error === "string") return error;
+    if (error instanceof Error) return error.message;
+    return String(error);
+  };
+
+  const refreshButtons = () => {
+    const busy = running || !ready;
+    runButton.disabled = busy;
+    generateButton.disabled = busy;
+    copyResultButton.disabled = busy || !lastResultCopy;
+    receiptCopyButton.disabled = busy || !lastReceiptJson;
+    receiptDownloadButton.disabled = busy || !lastReceiptJson;
+    verifyButton.disabled = busy || receiptPaste.value.trim().length === 0;
+  };
+
+  // ---- DOM builders (textContent only: engine output is never injected as HTML) ----
+
+  function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string,
+  ): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function statGrid(stats: [string | number, string][]): HTMLElement {
+    const wrap = el("div", "pg-stats");
+    for (const [value, label] of stats) {
+      const stat = el("div", "pg-stat");
+      stat.append(el("span", "pg-stat-value", String(value)), el("span", "pg-stat-label", label));
+      wrap.append(stat);
+    }
+    return wrap;
+  }
+
+  function section(title: string, count?: number): HTMLElement {
+    const sec = el("section", "pg-section");
+    const head = el("h2", "pg-section-title", title);
+    if (count !== undefined) head.append(el("span", "pg-count", String(count)));
+    sec.append(head);
+    return sec;
+  }
+
+  function rawJson(text: string): HTMLElement {
+    const details = el("details", "pg-raw");
+    details.append(el("summary", undefined, "Raw JSON"));
+    details.append(el("pre", "pg-raw-json", text));
+    return details;
+  }
+
+  function severityTag(severity: string): HTMLElement {
+    const label = severity.charAt(0).toUpperCase() + severity.slice(1);
+    const cls = severity === "error" ? "tag tag-coral" : severity === "warning" ? "tag tag-blue" : "tag";
+    return el("span", cls, label);
+  }
+
+  function findingItem(finding: CheckerFinding): HTMLElement {
+    const item = el("li", "pg-finding");
+    item.dataset.severity = finding.severity;
+    const head = el("div", "pg-finding-head");
+    head.append(severityTag(finding.severity));
+    head.append(el("code", "pg-finding-id", finding.id));
+    if (finding.schema) head.append(el("span", "pg-finding-meta", `schema: ${finding.schema}`));
+    if (finding.clause) head.append(el("span", "pg-finding-meta", `clause: ${finding.clause}`));
+    if (finding.path) head.append(el("span", "pg-finding-meta", `path: ${finding.path}`));
+    if (typeof finding.line === "number") {
+      const position =
+        typeof finding.column === "number"
+          ? `line ${finding.line}, column ${finding.column}`
+          : `line ${finding.line}`;
+      head.append(el("span", "pg-finding-meta", position));
+    }
+    item.append(head);
+    item.append(el("p", "pg-finding-message", finding.message));
+    return item;
+  }
+
+  function errorLine(message: string): HTMLElement {
+    const item = el("li", "pg-error-line");
+    const match = /^(#\d+):\s*(.*)$/.exec(message);
+    if (match) {
+      item.append(el("code", "pg-ref", match[1]));
+      item.append(" ");
+      item.append(match[2]);
+    } else {
+      item.textContent = message;
+    }
+    return item;
+  }
+
+  // ---- Error diagnostics -----------------------------------------------------
+
+  // EXPRESS parse errors report a UTF-8 byte offset; map it to a 1-based
+  // line/column and render a code frame so the user can see the spot.
+  function locateOffset(text: string, byteOffset: number): { line: number; column: number } {
+    const bytes = new TextEncoder().encode(text);
+    const clamped = Math.max(
+      0,
+      Math.min(Number.isFinite(byteOffset) ? Math.trunc(byteOffset) : 0, bytes.length),
+    );
+    const prefix = new TextDecoder().decode(bytes.slice(0, clamped));
+    const lines = prefix.split("\n");
+    return { line: lines.length, column: (lines[lines.length - 1] ?? "").length + 1 };
+  }
+
+  function codeFrame(text: string, lineNumber: number, column: number, radius = 1): string {
+    const lines = text.split(/\r?\n/);
+    if (lineNumber < 1 || lineNumber > lines.length) return "";
+    const start = Math.max(1, lineNumber - radius);
+    const end = Math.min(lines.length, lineNumber + radius);
+    const width = String(end).length;
+    const out: string[] = [];
+    for (let n = start; n <= end; n++) {
+      const raw = lines[n - 1] ?? "";
+      out.push(`${String(n).padStart(width)} | ${raw.replace(/\t/g, "  ")}`);
+      if (n === lineNumber) {
+        const before = raw.slice(0, Math.max(0, column - 1)).replace(/\t/g, "  ");
+        out.push(`${" ".repeat(width)} | ${" ".repeat(before.length)}^`);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function schemaFailure(text: string, error: unknown): ValidationError {
+    const message = errorMessage(error);
+    const match = /position:\s*(\d+)/.exec(message);
+    if (!match) {
+      return new ValidationError({ title: "EXPRESS parse error", detail: message });
+    }
+    const offset = Number(match[1]);
+    const { line, column } = locateOffset(text, offset);
+    return new ValidationError({
+      title: "EXPRESS parse error",
+      location: `Line ${line}, column ${column} · byte offset ${offset}`,
+      frame: codeFrame(text, line, column),
+      detail: "The EXPRESS parser could not read the schema at this point.",
+    });
+  }
+
+  function populationFailure(text: string, error: unknown): ValidationError {
+    let envelope: RecoveryEnvelope | null = null;
+    try {
+      envelope = JSON.parse(engine!.parse_population_recovering(text)) as RecoveryEnvelope;
+    } catch {
+      /* fall through to the raw message */
+    }
+    const detail = envelope?.error;
+    if (detail) {
+      const located =
+        Number.isFinite(detail.line) && detail.line > 0 && Number.isFinite(detail.column) && detail.column > 0
+          ? { line: detail.line, column: detail.column }
+          : locateOffset(text, detail.offset);
+      const diagnostic: Diagnostic = {
+        title: "ISO 10303-21 parse error",
+        location: `Line ${located.line}, column ${located.column} · byte offset ${detail.offset}`,
+        frame: codeFrame(text, located.line, located.column),
+        expected: detail.expected?.length ? detail.expected : undefined,
+        context: detail.rule_path?.length ? detail.rule_path.join(" › ") : undefined,
+      };
+      const notes: string[] = [];
+      if (envelope?.resyncs?.length) {
+        notes.push(
+          `${envelope.resyncs.length} recovery ${pluralWord(envelope.resyncs.length, "resync span")} skipped to keep parsing`,
+        );
+      }
+      if (envelope?.partial_records?.length) {
+        notes.push(
+          `${envelope.partial_records.length} partial ${pluralWord(envelope.partial_records.length, "record")} recovered`,
+        );
+      }
+      if (notes.length) diagnostic.notes = notes;
+      return new ValidationError(diagnostic);
+    }
+    return new ValidationError({
+      title: "ISO 10303-21 parse error",
+      detail: errorMessage(error).replace(/^p21 parse:\s*/, ""),
+    });
+  }
+
+  function parseSchemaWire(text: string): string {
+    try {
+      return engine!.wire_schema(text);
+    } catch (error) {
+      throw schemaFailure(text, error);
+    }
+  }
+
+  function parseSchema(text: string): SchemaSummary[] {
+    try {
+      return JSON.parse(engine!.parse_schema(text)) as SchemaSummary[];
+    } catch (error) {
+      throw schemaFailure(text, error);
+    }
+  }
+
+  function parsePopulation(text: string): PopulationInventory {
+    try {
+      return JSON.parse(engine!.parse_population(text)) as PopulationInventory;
+    } catch (error) {
+      throw populationFailure(text, error);
+    }
+  }
+
+  // ---- Validation ------------------------------------------------------------
+
+  function computeValidation(
+    schemaText: string,
+    populationText: string,
+    dialect: Dialect,
+  ): ValidationResult {
+    const wire = parseSchemaWire(schemaText);
+    let attached: string;
+    try {
+      attached = engine!.attach_remarks(wire, schemaText, false);
+    } catch (error) {
+      throw schemaFailure(schemaText, error);
+    }
+    let rawFindings: CheckerFinding[];
+    try {
+      rawFindings = JSON.parse(engine!.check(attached, dialect === "1994" ? "1994" : null)) as CheckerFinding[];
+    } catch (error) {
+      throw new ValidationError({ title: "Check failed", detail: errorMessage(error) });
+    }
+    const findings = normalizeFindings(rawFindings);
+    const schemas = parseSchema(schemaText);
+    const entities = schemas.flatMap((schema) => schema.entities.map((entity) => entity.name));
+
+    let population: PopulationReport | null = null;
+    let inventory: PopulationInventory | null = null;
+    if (populationText.trim()) {
+      inventory = parsePopulation(populationText);
+      let verdict: Verdict;
+      try {
+        verdict = JSON.parse(
+          engine!.validate_population(JSON.stringify(entities), populationText),
+        ) as Verdict;
+      } catch (error) {
+        throw populationFailure(populationText, error);
+      }
+
+      let semanticNotes: SemanticNote[] = [];
+      let semanticError: string | null = null;
+      if (schemas.length > 0) {
+        try {
+          const semantic = JSON.parse(
+            engine!.validate_population_semantic(attached, 0, populationText),
+          ) as SemanticReport;
+          semanticNotes = Array.isArray(semantic.notes) ? semantic.notes : [];
+        } catch (error) {
+          semanticError = errorMessage(error);
+        }
+      }
+
+      let typing: TypingReport = { instances: 0, typed: 0, issues: [], error: null };
+      if (schemas.length > 0) {
+        try {
+          const report = JSON.parse(
+            engine!.type_population(attached, 0, populationText),
+          ) as TypeReport;
+          const rows = Array.isArray(report.results) ? report.results : [];
+          const issues: TypingIssue[] = [];
+          let typed = 0;
+          for (const row of rows) {
+            const rowIssues = Array.isArray(row.issues) ? row.issues : [];
+            for (const message of rowIssues) {
+              issues.push({ instance: row.id, message: String(message) });
+            }
+            if (rowIssues.length === 0 && Array.isArray(row.entities) && row.entities.length > 0) {
+              typed++;
+            }
+          }
+          typing = { instances: rows.length, typed, issues, error: null };
+        } catch (error) {
+          typing = { instances: 0, typed: 0, issues: [], error: errorMessage(error) };
+        }
+      }
+
+      population = normalizePopulationReport({
+        valid: Boolean(verdict.valid),
+        records: inventory.records.length,
+        keyword_errors: Array.isArray(verdict.errors) ? verdict.errors : [],
+        semantic_notes: semanticNotes,
+        semantic_error: semanticError,
+        typing,
+      });
+    }
+
+    return { findings, population, schemas, entities };
+  }
+
+  // ---- Rendering -------------------------------------------------------------
+
+  const showPlaceholder = (message: string) => {
+    resultsEl.replaceChildren(el("p", "pg-placeholder", message));
+    resultsEl.dataset.state = "idle";
+    resultsEl.scrollTop = 0;
+  };
+
+  function renderSuccess(result: ValidationResult, elapsedMs: number, dialect: Dialect): void {
+    const summary = summarize(result.findings, result.population);
+    const node = el("div", "pg-result-body");
+    const entityCount = result.entities.length;
+    const checks: [string | number, string][] = [
+      [result.schemas.length, "Schemas"],
+      [entityCount, "Entities"],
+    ];
+    if (result.population) {
+      checks.push([result.population.records, "Records"]);
+      checks.push([result.population.typing.instances, "Instances"]);
+    }
+    node.append(statGrid(checks));
+
+    const checkerSection = section("Schema checker", result.findings.length);
+    if (result.findings.length === 0) {
+      checkerSection.append(
+        el(
+          "p",
+          "pg-ok-line",
+          dialect === "1994"
+            ? "No findings under ISO 10303-11:1994 (edition 1)."
+            : "No findings under the default dialect (edition 2).",
+        ),
+      );
+    } else {
+      const bits = [`${result.findings.length} ${pluralWord(result.findings.length, "finding")}`];
+      if (summary.checker.errors) {
+        bits.push(`${summary.checker.errors} ${pluralWord(summary.checker.errors, "error")}`);
+      }
+      if (summary.checker.warnings) {
+        bits.push(`${summary.checker.warnings} ${pluralWord(summary.checker.warnings, "warning")}`);
+      }
+      checkerSection.append(el("p", "pg-summary", bits.join(" · ")));
+      const list = el("ul", "pg-findings");
+      for (const finding of result.findings) list.append(findingItem(finding));
+      checkerSection.append(list);
+      checkerSection.append(
+        el(
+          "p",
+          "pg-muted",
+          "This wasm build reports finding id, severity, schema and message. The CLI adds ISO 10303-11 clause citations and source locations (expressir validate check --format sarif).",
+        ),
+      );
+    }
+    node.append(checkerSection);
+
+    if (result.population) {
+      const report = result.population;
+      const populationSummary = summary.population ?? { errors: 0, warnings: 0, notes: 0, total: 0 };
+      const populationOk = populationSummary.errors === 0;
+      const entityNames = entityCount ? result.entities.map((name) => name.toUpperCase()).join(", ") : "none";
+      const schemaNames = result.schemas.map((schema) => schema.name).join(", ") || "the schema";
+
+      const banner = el("div", "pg-verdict");
+      banner.dataset.verdict = populationOk ? "valid" : "invalid";
+      banner.append(
+        el("span", populationOk ? "tag tag-teal" : "tag tag-coral", populationOk ? "Valid" : "Invalid"),
+      );
+      const bannerText = populationOk
+        ? `${report.records} ${pluralWord(report.records, "record")} checked against ${entityCount} ${pluralWord(entityCount, "entity keyword")} (${entityNames}) from ${schemaNames} — no population errors.`
+        : `${report.records} ${pluralWord(report.records, "record")} checked against ${entityCount} ${pluralWord(entityCount, "entity keyword")} (${entityNames}) from ${schemaNames} — ${populationSummary.errors} ${pluralWord(populationSummary.errors, "error")}.`;
+      banner.append(el("p", "pg-verdict-text", bannerText));
+      node.append(banner);
+
+      const keywordSection = section("Keyword resolution", report.keyword_errors.length);
+      if (report.keyword_errors.length === 0) {
+        keywordSection.append(
+          el("p", "pg-ok-line", "Every record keyword resolves to an entity declared in the schema."),
+        );
+      } else {
+        const list = el("ul", "pg-message-list");
+        for (const message of report.keyword_errors) list.append(errorLine(message));
+        keywordSection.append(list);
+      }
+      node.append(keywordSection);
+
+      const semanticSection = section("Semantic notes", report.semantic_notes.length);
+      if (result.schemas.length > 1) {
+        semanticSection.append(
+          el("p", "pg-muted", `Semantic and typing checks run against the first schema (${result.schemas[0].name}).`),
+        );
+      }
+      if (report.semantic_error) {
+        semanticSection.append(
+          el("p", "pg-muted", `Semantic checks unavailable: ${report.semantic_error}`),
+        );
+      } else if (report.semantic_notes.length === 0) {
+        semanticSection.append(
+          el("p", "pg-ok-line", "No semantic notes — WHERE, UNIQUE and RULE checks pass."),
+        );
+      } else {
+        const list = el("ul", "pg-findings");
+        for (const note of report.semantic_notes) {
+          const item = findingItem({
+            id: note.id,
+            severity: note.severity,
+            message: note.message,
+          });
+          const head = item.querySelector<HTMLElement>(".pg-finding-head");
+          head?.append(el("span", "pg-finding-meta", `instance #${note.instance}`));
+          list.append(item);
+        }
+        semanticSection.append(list);
+      }
+      node.append(semanticSection);
+
+      const typingSection = section("Typing", report.typing.issues.length);
+      typingSection.append(
+        el(
+          "p",
+          "pg-muted",
+          `${report.typing.instances} ${pluralWord(report.typing.instances, "instance")} typed · ${report.typing.typed} ${pluralWord(report.typing.typed, "conforming instance")}.`,
+        ),
+      );
+      if (report.typing.error) {
+        typingSection.append(
+          el("p", "pg-muted", `Typing unavailable: ${report.typing.error}`),
+        );
+      } else if (report.typing.issues.length === 0) {
+        typingSection.append(
+          el("p", "pg-ok-line", "Every instance types against the schema."),
+        );
+      } else {
+        const list = el("ul", "pg-message-list");
+        for (const issue of report.typing.issues) {
+          const item = el("li", "pg-error-line");
+          item.append(el("code", "pg-ref", `#${issue.instance}`));
+          item.append(" ");
+          item.append(issue.message);
+          list.append(item);
+        }
+        typingSection.append(list);
+      }
+      node.append(typingSection);
+    }
+
+    const resultJson = JSON.stringify(
+      {
+        findings: result.findings,
+        population: result.population,
+      },
+      null,
+      2,
+    );
+    node.append(rawJson(resultJson));
+    lastResultCopy = resultJson;
+    resultsEl.replaceChildren(node);
+    resultsEl.dataset.state = summary.ok ? "ok" : "error";
+    resultsEl.scrollTop = 0;
+
+    const parts: string[] = [];
+    if (summary.errors) parts.push(`${summary.errors} ${pluralWord(summary.errors, "error")}`);
+    if (summary.warnings) parts.push(`${summary.warnings} ${pluralWord(summary.warnings, "warning")}`);
+    if (summary.notes) parts.push(`${summary.notes} ${pluralWord(summary.notes, "note")}`);
+    const summaryText = parts.length
+      ? `${parts.join(" · ")} in ${elapsedMs} ms`
+      : result.population
+        ? `Valid in ${elapsedMs} ms`
+        : `No findings in ${elapsedMs} ms`;
+    setStatus(summary.ok ? "ok" : "error", summaryText);
+    verifyResult.replaceChildren();
+  }
+
+  function renderFailure(error: unknown, elapsedMs: number): void {
+    const diagnostic: Diagnostic =
+      error instanceof ValidationError
+        ? error.diagnostic
+        : { title: "Validation failed", detail: errorMessage(error) };
+    const node = el("div", "pg-result-body pg-error");
+    node.append(el("p", "pg-error-title", diagnostic.title));
+    if (diagnostic.location) node.append(el("p", "pg-error-loc", diagnostic.location));
+    if (diagnostic.frame) node.append(el("pre", "pg-frame", diagnostic.frame));
+    if (diagnostic.detail) node.append(el("p", "pg-error-detail", diagnostic.detail));
+    if (diagnostic.expected?.length) {
+      const details = el("details", "pg-expected");
+      details.append(el("summary", undefined, `Expected tokens (${diagnostic.expected.length})`));
+      const tokens = el("div", "pg-token-list");
+      for (const token of diagnostic.expected) tokens.append(el("code", "pg-token", token));
+      details.append(tokens);
+      node.append(details);
+    }
+    if (diagnostic.context) {
+      node.append(el("p", "pg-error-context", `Parser context: ${diagnostic.context}`));
+    }
+    if (diagnostic.notes?.length) {
+      const list = el("ul", "pg-message-list");
+      for (const note of diagnostic.notes) list.append(el("li", undefined, note));
+      node.append(list);
+    }
+    resultsEl.replaceChildren(node);
+    resultsEl.dataset.state = "error";
+    resultsEl.scrollTop = 0;
+    const plain = [
+      diagnostic.title,
+      diagnostic.location ?? "",
+      diagnostic.frame ? `\n${diagnostic.frame}` : "",
+      diagnostic.detail ? `\n${diagnostic.detail}` : "",
+      ...(diagnostic.notes ?? []).map((note) => `\n${note}`),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    lastResultCopy = plain;
+    setStatus("error", `Failed in ${Math.max(1, elapsedMs)} ms`);
+    verifyResult.replaceChildren();
+  }
+
+  function renderVerifyOutcome(outcome: VerifyOutcome): void {
+    const failed = outcome.checks.filter((check) => !check.ok);
+    const wrap = el("div", "val-verify-view");
+    const banner = el("div", "pg-verdict");
+    banner.dataset.verdict = outcome.verified ? "valid" : "invalid";
+    banner.append(
+      el(
+        "span",
+        outcome.verified ? "tag tag-teal" : "tag tag-coral",
+        outcome.verified ? "Verified" : "Mismatch",
+      ),
+    );
+    banner.append(
+      el(
+        "p",
+        "pg-verdict-text",
+        outcome.verified
+          ? "The receipt matches the current inputs: receipt digest, content digests, dialect, findings, population results and summary all agree."
+          : `${failed.length} of ${outcome.checks.length} checks failed — the receipt does not match the current inputs.`,
+      ),
+    );
+    wrap.append(banner);
+
+    const list = el("ul", "pg-findings val-checks");
+    for (const check of outcome.checks) {
+      const item = el("li", "pg-finding");
+      item.dataset.severity = check.ok ? "ok" : "error";
+      const head = el("div", "pg-finding-head");
+      head.append(el("span", check.ok ? "tag tag-teal" : "tag tag-coral", check.ok ? "Pass" : "Fail"));
+      head.append(el("code", "pg-finding-id", check.id));
+      item.append(head);
+      item.append(el("p", "pg-finding-message", check.detail));
+      list.append(item);
+    }
+    wrap.append(list);
+
+    if (outcome.signed) {
+      wrap.append(
+        el(
+          "p",
+          "pg-muted",
+          "The receipt carries an Ed25519 signature. The browser verifies digests only — verify the signature with the CLI: expressir verify-receipt --verify-signature --key public.pem receipt.json.",
+        ),
+      );
+    }
+    verifyResult.replaceChildren(wrap);
+  }
+
+  function renderVerifyError(message: string): void {
+    const wrap = el("div", "val-verify-view");
+    const banner = el("div", "pg-verdict");
+    banner.dataset.verdict = "invalid";
+    banner.append(el("span", "tag tag-coral", "Mismatch"));
+    banner.append(el("p", "pg-verdict-text", message));
+    wrap.append(banner);
+    verifyResult.replaceChildren(wrap);
+  }
+
+  // ---- Run, receipt and verify -----------------------------------------------
+
+  const run = () => {
+    if (!ready || running || !engine) return;
+    const schemaText = schemaInput.value;
+    const populationText = populationInput.value;
+    const dialect = dialectValue();
+    if (!schemaText.trim()) {
+      renderFailure(
+        new ValidationError({
+          title: "Schema required",
+          detail: "Paste an EXPRESS schema into the schema box, then validate again.",
+        }),
+        1,
+      );
+      refreshButtons();
+      return;
+    }
+    running = true;
+    refreshButtons();
+    setStatus("running", "Running…");
+    // Let the status paint before the synchronous wasm call.
+    window.requestAnimationFrame(() => {
+      const started = performance.now();
+      const elapsed = () => Math.max(1, Math.round(performance.now() - started));
+      try {
+        const result = computeValidation(schemaText, populationText, dialect);
+        renderSuccess(result, elapsed(), dialect);
+      } catch (error) {
+        renderFailure(error, elapsed());
+      } finally {
+        running = false;
+        refreshButtons();
+      }
+    });
+  };
+
+  const generateReceipt = () => {
+    if (!ready || running || !engine) return;
+    const schemaText = schemaInput.value;
+    const populationText = populationInput.value;
+    const dialect = dialectValue();
+    if (!schemaText.trim()) {
+      setReceiptStatus("error", "Schema required — paste an EXPRESS schema before generating a receipt.");
+      return;
+    }
+    running = true;
+    refreshButtons();
+    setStatus("running", "Running…");
+    setReceiptStatus("working", "Validating the current inputs and computing SHA-256 digests…");
+    window.requestAnimationFrame(async () => {
+      const started = performance.now();
+      const elapsed = () => Math.max(1, Math.round(performance.now() - started));
+      let result: ValidationResult;
+      try {
+        result = computeValidation(schemaText, populationText, dialect);
+      } catch (error) {
+        renderFailure(error, elapsed());
+        setReceiptStatus("error", `No receipt generated: ${errorMessage(error)}`);
+        running = false;
+        refreshButtons();
+        return;
+      }
+      renderSuccess(result, elapsed(), dialect);
+      try {
+        const receipt = await buildReceipt({
+          build: buildIdentity,
+          dialect,
+          schema: { name: "schema.exp", text: schemaText },
+          population: populationText.trim()
+            ? { name: "population.p21", text: populationText }
+            : null,
+          findings: result.findings,
+          populationReport: result.population,
+        });
+        lastReceiptJson = canonicalJson(receipt);
+        receiptOutput.textContent = lastReceiptJson;
+        const bytes = utf8Bytes(lastReceiptJson).length;
+        const errorWord = receipt.summary.errors === 1 ? "error" : "errors";
+        setReceiptStatus(
+          "ok",
+          `Receipt generated · ${bytes} bytes · ${receipt.summary.errors} ${errorWord} · receipt_digest ${receipt.receipt_digest}`,
+        );
+      } catch (error) {
+        setReceiptStatus("error", `Receipt failed: ${errorMessage(error)}`);
+      } finally {
+        running = false;
+        refreshButtons();
+      }
+    });
+  };
+
+  const verifyLoadedReceipt = () => {
+    if (!ready || running || !engine) return;
+    const raw = receiptPaste.value.trim();
+    if (!raw) {
+      setReceiptStatus("error", "Load a receipt file or paste receipt JSON, then press Verify receipt.");
+      return;
+    }
+    let recorded: unknown;
+    try {
+      recorded = JSON.parse(raw);
+    } catch (error) {
+      renderVerifyError(`The receipt is not valid JSON: ${errorMessage(error)}`);
+      setReceiptStatus("error", "Verification failed — the loaded text is not valid JSON.");
+      return;
+    }
+    const schemaText = schemaInput.value;
+    const populationText = populationInput.value;
+    const dialect = dialectValue();
+    if (!schemaText.trim()) {
+      renderVerifyError("Schema required — the current inputs need an EXPRESS schema to re-run validation.");
+      setReceiptStatus("error", "Verification stopped — no schema in the current inputs.");
+      return;
+    }
+    running = true;
+    refreshButtons();
+    setStatus("running", "Running…");
+    setReceiptStatus("working", "Re-running validation on the current inputs and comparing…");
+    verifyResult.replaceChildren();
+    window.requestAnimationFrame(async () => {
+      const started = performance.now();
+      const elapsed = () => Math.max(1, Math.round(performance.now() - started));
+      let result: ValidationResult;
+      try {
+        result = computeValidation(schemaText, populationText, dialect);
+      } catch (error) {
+        renderFailure(error, elapsed());
+        renderVerifyError(`The current inputs do not validate: ${errorMessage(error)}`);
+        setReceiptStatus("error", "Verification stopped — the current inputs failed validation.");
+        running = false;
+        refreshButtons();
+        return;
+      }
+      renderSuccess(result, elapsed(), dialect);
+      try {
+        const current = await buildReceipt({
+          build: buildIdentity,
+          dialect,
+          schema: { name: "schema.exp", text: schemaText },
+          population: populationText.trim()
+            ? { name: "population.p21", text: populationText }
+            : null,
+          findings: result.findings,
+          populationReport: result.population,
+        });
+        const outcome = await verifyReceipt(recorded, current);
+        renderVerifyOutcome(outcome);
+        if (outcome.verified) {
+          setReceiptStatus("ok", "Receipt verified — it matches the current inputs.");
+        } else if (outcome.signed) {
+          setReceiptStatus(
+            "error",
+            "Mismatch — the receipt carries an Ed25519 signature the browser does not verify; use expressir verify-receipt --verify-signature.",
+          );
+        } else {
+          const failed = outcome.checks.filter((check) => !check.ok).length;
+          setReceiptStatus(
+            "error",
+            `Mismatch — ${failed} of ${outcome.checks.length} checks failed against the current inputs.`,
+          );
+        }
+      } catch (error) {
+        renderVerifyError(`Verification failed: ${errorMessage(error)}`);
+        setReceiptStatus("error", `Verification failed: ${errorMessage(error)}`);
+      } finally {
+        running = false;
+        refreshButtons();
+      }
+    });
+  };
+
+  // ---- Events ----------------------------------------------------------------
+
+  const flashButton = (button: HTMLButtonElement, restore: string, temporary: string) => {
+    button.textContent = temporary;
+    button.classList.add("copied");
+    window.setTimeout(() => {
+      button.textContent = restore;
+      button.classList.remove("copied");
+    }, 1600);
+  };
+
+  runButton.addEventListener("click", run);
+  generateButton.addEventListener("click", generateReceipt);
+  verifyButton.addEventListener("click", verifyLoadedReceipt);
+
+  exampleSelect.addEventListener("change", () => {
+    const example = validationExampleById(exampleSelect.value);
+    schemaInput.value = example.schema;
+    populationInput.value = example.population;
+    dialectSelect.value = example.dialect;
+    lastResultCopy = null;
+    showPlaceholder("Example loaded — press Validate to check the schema and population.");
+    setStatus(ready ? "ready" : "loading", ready ? "Example loaded" : "Loading engine…");
+    verifyResult.replaceChildren();
+    refreshButtons();
+  });
+
+  const onInputChange = () => {
+    verifyResult.replaceChildren();
+    refreshButtons();
+  };
+  schemaInput.addEventListener("input", onInputChange);
+  populationInput.addEventListener("input", onInputChange);
+  dialectSelect.addEventListener("change", onInputChange);
+
+  copyResultButton.addEventListener("click", async () => {
+    if (!lastResultCopy) return;
+    try {
+      await navigator.clipboard.writeText(lastResultCopy);
+    } catch {
+      /* clipboard may be unavailable */
+    }
+    flashButton(copyResultButton, "Copy", "Copied");
+  });
+
+  receiptCopyButton.addEventListener("click", async () => {
+    if (!lastReceiptJson) return;
+    try {
+      await navigator.clipboard.writeText(lastReceiptJson);
+    } catch {
+      /* clipboard may be unavailable */
+    }
+    flashButton(receiptCopyButton, "Copy JSON", "Copied");
+  });
+
+  receiptDownloadButton.addEventListener("click", () => {
+    if (!lastReceiptJson) return;
+    const url = URL.createObjectURL(
+      new Blob([lastReceiptJson], { type: "application/json;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "expressir-receipt.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  });
+
+  receiptPaste.addEventListener("input", () => {
+    refreshButtons();
+  });
+
+  receiptFileInput.addEventListener("change", async () => {
+    const file = receiptFileInput.files?.[0];
+    receiptFileInput.value = "";
+    if (!file) return;
+    try {
+      const text = await file.text();
+      receiptPaste.value = text;
+      verifyResult.replaceChildren();
+      setReceiptStatus(
+        "ready",
+        `Loaded ${file.name} (${utf8Bytes(text).length} bytes) — press Verify receipt to re-run validation on the current inputs.`,
+      );
+    } catch (error) {
+      setReceiptStatus("error", `Could not read ${file.name}: ${errorMessage(error)}`);
+    }
+    refreshButtons();
+  });
+
+  const handleEditorKeys = (event: KeyboardEvent, editor: HTMLTextAreaElement) => {
+    if (event.key === "Tab" && !event.shiftKey) {
+      event.preventDefault();
+      editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      run();
+    }
+  };
+
+  schemaInput.addEventListener("keydown", (event) => handleEditorKeys(event, schemaInput));
+  populationInput.addEventListener("keydown", (event) => handleEditorKeys(event, populationInput));
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      if (event.target === schemaInput || event.target === populationInput) return;
+      event.preventDefault();
+      run();
+    }
+  });
+
+  runKbd.textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+    ? "⌘↵"
+    : "Ctrl ↵";
+
+  // ---- Init ------------------------------------------------------------------
+
+  const init = async () => {
+    const example = validationExampleById(exampleSelect.value || VALIDATION_EXAMPLES[0].id);
+    schemaInput.value = example.schema;
+    populationInput.value = example.population;
+    dialectSelect.value = example.dialect;
+    showPlaceholder("Ready — press Validate to check the schema and population.");
+    setStatus("loading", "Loading engine…");
+    refreshButtons();
+    try {
+      const mod = (await import(/* @vite-ignore */ `${engineBase}expressir.js`)) as WasmModule;
+      await mod.default({ module_or_path: new URL("expressir_bg.wasm", engineBase) });
+      engine = mod;
+      ready = true;
+      engineNote.textContent = `${buildIdentity.engine.name} ${buildIdentity.engine.version} · ${buildIdentity.engine.commit.slice(0, 8)} · wasm`;
+      setStatus("ready", "Engine loaded");
+      refreshButtons();
+    } catch (error) {
+      engineNote.textContent = "Engine unavailable";
+      renderFailure(
+        new ValidationError({
+          title: "Wasm engine unavailable",
+          detail: `The engine failed to load: ${errorMessage(error)}`,
+        }),
+        1,
+      );
+      refreshButtons();
+    }
+  };
+
+  init();
+</script>
