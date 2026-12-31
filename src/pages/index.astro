@@ -3,13 +3,54 @@ import Base from "../layouts/Base.astro";
 import EngineTree from "../components/EngineTree.astro";
 import Cube from "../components/Cube.astro";
 import Icon from "../components/Icon.astro";
+import Quickstart from "../components/Quickstart.astro";
 import { premierProjects, extendedProjects, features } from "../data/projects";
+import { useCases } from "../data/use-cases";
 
-const installs = [
-  { lang: "Ruby", cube: "#e48d67", command: "gem install expressir" },
-  { lang: "Python", cube: "#bcd6f0", command: "pip install expressir" },
-  { lang: "TypeScript", cube: "#5b9cd4", command: "npm install @expressir/expressir" },
-  { lang: "Rust", cube: "#66c4ab", command: "cargo add expressir" },
+const trustSignals = [
+  {
+    value: "12",
+    label: "Platform gems",
+    desc: "Ruby 3.2–4.1 on Linux, macOS and Windows — plus Python wheels, npm, the Rust crate, wasm and a 59-function C ABI.",
+  },
+  {
+    value: "0.26 s",
+    label: "Incremental edit + wire",
+    desc: "Against ~3.6 s for a full 136-file SRL parse/normalize/extract pipeline.",
+  },
+  {
+    value: "55.8×",
+    label: "Faster remark attach",
+    desc: "541 ms → 9.7 ms, with clause-cited diagnostics from the same engine.",
+  },
+  {
+    value: "wasm",
+    label: "Browser playground",
+    desc: "The same Rust core compiled to wasm: parse, format, check, export JSON Schema/OWL, validate Part 21 — offline.",
+  },
+];
+
+const explore = [
+  {
+    href: "/sdk/",
+    title: "SDKs & install",
+    desc: "CLI, Ruby, Rust, Python, TypeScript/wasm, LSP and the C ABI — real install snippets.",
+  },
+  {
+    href: "/why/",
+    title: "Why Expressir",
+    desc: "The open, independent semantic platform, and how it relates to other tools.",
+  },
+  {
+    href: "/standards/",
+    title: "Standards & conformance",
+    desc: "ISO 10303-11/21/28 coverage, interop exports, the corpus and the roadmap.",
+  },
+  {
+    href: "/use-cases/",
+    title: "Use cases",
+    desc: "Six entry points: agents, schema CI, PLM interchange, DPP, BIM/IFC, dev tools.",
+  },
 ];
 ---
 <Base title="Expressir — One EXPRESS engine, every language">
@@ -25,15 +66,16 @@ const installs = [
 
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>ISO 10303-11 · ISO 10303-21</p>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>ISO 10303-11 · 10303-21 · 10303-28</p>
         <h1 class="hero-title">
           One EXPRESS engine,<br />
           {" "}<em class="hero-title-accent">every language.</em>
         </h1>
         <p class="hero-lede">
-          Expressir parses EXPRESS (ISO 10303-11) schemas and ISO 10303-21 populations, attaches
-          remarks, formats, and checks — from a single Rust core shipped as a Ruby gem, a Python
-          package, TypeScript/wasm, a stable C ABI, and a Rust crate.
+          Expressir is the open, independent semantic engine for EXPRESS (ISO 10303-11)
+          and STEP (ISO 10303-21/28): parse, check, evaluate and validate schemas and
+          populations, and export JSON Schema, OWL, XSD, Part 28 XML, XMI and EXPRESS-G —
+          from one Rust core shipped for Ruby, Rust, Python, TypeScript/wasm and C.
         </p>
         <div class="hero-actions">
           <a href="/guide/getting-started/" class="btn btn-primary">
@@ -47,8 +89,8 @@ const installs = [
           </a>
         </div>
         <p class="hero-note">
-          Expressir now lives in its own GitHub organization, <a href="https://github.com/expressir">expressir</a>.
-          Read the <a href="/blog/2026-12-29-introducing-expressir/">introduction</a>.
+          Read the 2027 thesis: <a href="/blog/2026-12-31-sota-2027-and-the-semantic-layer/">SOTA 2027 and the semantic layer</a>.
+          Expressir lives in its own GitHub organization, <a href="https://github.com/expressir">expressir</a>.
         </p>
       </div>
 
@@ -56,6 +98,54 @@ const installs = [
         <EngineTree />
       </div>
     </div>
+  </section>
+
+  <section class="section wrap" aria-label="Trust signals">
+    <div class="trust-strip">
+      {trustSignals.map((signal) => (
+        <div class="trust-item">
+          <span class="trust-value">{signal.value}</span>
+          <span class="trust-label">{signal.label}</span>
+          <p class="trust-desc">{signal.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="usecases-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Use cases</p>
+      <h2 id="usecases-title" class="section-title">Built for the people who ship standards</h2>
+      <p class="section-desc">
+        From AI agents and schema CI to STEP interchange, digital product passports and
+        developer tools — start with the job you need to do.
+      </p>
+    </header>
+
+    <div class="usecase-grid">
+      {useCases.map((useCase) => (
+        <a
+          href={`/use-cases/${useCase.slug}/`}
+          class="usecase-card"
+          style={`--usecase-accent:${useCase.accent}`}
+        >
+          <span class="usecase-icon"><Icon name={useCase.icon} size={22} /></span>
+          <span class="usecase-title">{useCase.title}</span>
+          <span class="usecase-desc">{useCase.summary}</span>
+          <span class="arrow-link">
+            Read the use case
+            <Icon name="arrow-right" size={14} />
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <p class="qs-note">
+      <a href="/use-cases/" class="arrow-link">
+        All use cases
+        <Icon name="arrow-right" size={14} />
+      </a>
+    </p>
   </section>
 
   <section class="section wrap" aria-labelledby="news-title">
@@ -69,13 +159,14 @@ const installs = [
       <article class="news-lead">
         <Cube color="#66c4ab" size={176} class="news-lead-mark" />
         <p class="news-meta">
-          <span class="tag tag-teal">Announcement</span>
-          <time datetime="2026-12-29">December 29, 2026</time>
+          <span class="tag tag-teal">Positioning</span>
+          <time datetime="2026-12-31">December 31, 2026</time>
         </p>
-        <h3>Introducing Expressir: one EXPRESS engine, every language</h3>
+        <h3>SOTA 2027 and the semantic layer</h3>
         <p class="news-lead-desc">
-          EXPRESS (ISO 10303-11) and ISO 10303-21 from one Rust core, shipped for Ruby, Python,
-          TypeScript/wasm, C, Rust and Java.
+          Why AI agents need a deterministic, schema-grounded semantic layer for EXPRESS
+          and STEP — clause-cited validation, normative interchange formats, and where
+          Expressir goes next.
         </p>
         <ul class="news-lead-packages" aria-label="Packages across every runtime">
           <li><Cube color="#e48d67" size={15} /><span class="nlp-label">Ruby gem</span><code>expressir</code></li>
@@ -83,7 +174,7 @@ const installs = [
           <li><Cube color="#5b9cd4" size={15} /><span class="nlp-label">TypeScript</span><code>@expressir/expressir</code></li>
           <li><Cube color="#66c4ab" size={15} /><span class="nlp-label">Rust</span><code>expressir</code></li>
         </ul>
-        <a href="/blog/2026-12-29-introducing-expressir/" class="arrow-link">
+        <a href="/blog/2026-12-31-sota-2027-and-the-semantic-layer/" class="arrow-link">
           Read the post
           <Icon name="arrow-right" size={15} />
         </a>
@@ -92,13 +183,29 @@ const installs = [
       <div class="news-list">
         <article class="news-item">
           <p class="news-meta">
+            <span class="tag tag-teal">Announcement</span>
+            <time datetime="2026-12-29">December 29, 2026</time>
+          </p>
+          <h3><a href="/blog/2026-12-29-introducing-expressir/">Introducing Expressir: one EXPRESS engine, every language</a></h3>
+          <p class="news-item-desc">
+            EXPRESS (ISO 10303-11) and ISO 10303-21 from one Rust core, shipped for Ruby,
+            Python, TypeScript/wasm, C and Rust.
+          </p>
+          <a href="/blog/2026-12-29-introducing-expressir/" class="arrow-link">
+            Read the post
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </article>
+
+        <article class="news-item">
+          <p class="news-meta">
             <span class="tag tag-blue">Engineering</span>
             <time datetime="2026-11-11">November 11, 2026</time>
           </p>
           <h3><a href="/blog/2026-11-11-architecture-port-train/">The architecture port train</a></h3>
           <p class="news-item-desc">
-            Part 21 ships as a compiled PARG artifact, the stable C ABI lands, and the Python and
-            TypeScript/wasm runtimes open over it.
+            Part 21 ships as a compiled PARG artifact, the stable C ABI lands, and the
+            Python and TypeScript/wasm runtimes open over it.
           </p>
           <a href="/blog/2026-11-11-architecture-port-train/" class="arrow-link">
             Read the post
@@ -112,26 +219,12 @@ const installs = [
           </p>
           <h3><a href="/playground/">Try the playground</a></h3>
           <p class="news-item-desc">
-            The expressir-rs engine compiled to wasm, running in your browser — format, check, and
-            export an EXPRESS schema, scan its remarks, or inspect and validate an ISO 10303-21
-            population.
+            The expressir-rs engine compiled to wasm, running in your browser — format,
+            check, and export an EXPRESS schema, scan its remarks, or inspect and
+            validate an ISO 10303-21 population.
           </p>
           <a href="/playground/" class="arrow-link">
             Open the playground
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </article>
-
-        <article class="news-item">
-          <p class="news-meta">
-            <span class="tag tag-teal">Guide</span>
-          </p>
-          <h3><a href="/guide/getting-started/">Getting started</a></h3>
-          <p class="news-item-desc">
-            Install and run Expressir from Ruby, Python, TypeScript/wasm, Rust, or the C ABI.
-          </p>
-          <a href="/guide/getting-started/" class="arrow-link">
-            Read the guide
             <Icon name="arrow-right" size={14} />
           </a>
         </article>
@@ -228,18 +321,37 @@ const installs = [
     <header class="section-head">
       <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Install</p>
       <h2 id="install-title" class="section-title">Install Expressir</h2>
-      <p class="section-desc">The same engine, packaged for every tier.</p>
+      <p class="section-desc">
+        The same engine, packaged for every tier. Pick a language, then see the full
+        surface list on <a href="/sdk/">SDKs &amp; install</a>.
+      </p>
     </header>
 
-    <div class="install-grid">
-      {installs.map((entry) => (
-        <div class="install-item">
-          <span class="install-lang">
-            <Cube color={entry.cube} size={15} />
-            {entry.lang}
-          </span>
-          <code>{entry.command}</code>
-        </div>
+    <Quickstart />
+
+    <p class="qs-note">
+      <a href="/sdk/" class="arrow-link">
+        All SDKs, the LSP server and the C ABI
+        <Icon name="arrow-right" size={14} />
+      </a>
+    </p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="explore-title">
+    <header class="section-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Explore</p>
+      <h2 id="explore-title" class="section-title">Go deeper</h2>
+      <p class="section-desc">
+        The product story, the standards coverage, the SDKs, and the use cases.
+      </p>
+    </header>
+
+    <div class="explore-grid">
+      {explore.map((item) => (
+        <a href={item.href} class="explore-card">
+          <strong>{item.title}</strong>
+          <span>{item.desc}</span>
+        </a>
       ))}
     </div>
   </section>

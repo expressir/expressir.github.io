@@ -1,0 +1,383 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Cube from "../components/Cube.astro";
+
+const surfaces = [
+  {
+    id: "cli",
+    name: "Command line",
+    kind: "Ruby gem · executable",
+    cube: "#e48d67",
+    desc: "The day-to-day toolkit: one executable over the full engine — validation, formatting, comparison, Part 21 and Part 28, longform flattening, exports and documentation coverage.",
+    install: "gem install expressir\nexpressir",
+    features: [
+      "validate load | ascii | check | remarks",
+      "format | clean | fix | expand | flatten | cleanup-parens",
+      "compare | patch | compare-arm-mim | changes",
+      "xsd | p28 xsd | p28 emit | p28 parse",
+      "export-json-schema | export-owl | export-uml-xmi | export-expressg-svg",
+      "population validate | population diff | receipt | coverage | doctor | manifest | package",
+    ],
+    links: [
+      { label: "Command reference", href: "https://github.com/expressir/expressir#usage-cli" },
+      { label: "CLI guides", href: "https://github.com/expressir/expressir/tree/main/docs/_guides/cli" },
+    ],
+  },
+  {
+    id: "ruby",
+    name: "Ruby gem",
+    kind: "Ruby 3.2–4.1",
+    cube: "#e48d67",
+    desc: "The most complete surface: the full EXPRESS and Part 21 toolkit, formatter, remark preservation, checker, evaluator, interchange exports, LSP and compiled schema sets — on the native Rust core with a supported pure-Ruby fallback lane.",
+    install: "gem install expressir",
+    features: [
+      "12 platform gems cover Linux, macOS and Windows — no Rust toolchain at install",
+      "Expressir::Express::Parser.from_file / from_files",
+      "Expressir::Express::Checker, PrettyFormatter, Formatter",
+      "Expressir::Eval, Expressir::P21, Expressir::P28, Expressir::Interop",
+      "expressir-lsp ships in the gem",
+      "Fallback lanes: precompiled Ruby artifact and parsanol DSL grammar",
+    ],
+    links: [
+      { label: "GitHub", href: "https://github.com/expressir/expressir" },
+      { label: "Ruby API guides", href: "https://github.com/expressir/expressir/tree/main/docs/_guides/ruby-api" },
+    ],
+  },
+  {
+    id: "rust",
+    name: "Rust crate",
+    kind: "Rust core",
+    cube: "#66c4ab",
+    desc: "The engine itself: the EXPRESS and Part 21 parser, model wire emitter, checker, evaluator, P28, interop writers, LSP helpers and the incremental session, on the parsanol packrat engine.",
+    install: "cargo add expressir",
+    features: [
+      "expressir::ParsedTree::parse(&source) → to_model_json(\"schema.exp\")",
+      "expressir::IncrementalSession::new(&source) / apply_edit",
+      "Parsed EXPRESS and ISO 10303-21 grammars ship as compiled PARG artifacts",
+      "C ABI, PyO3 and wasm bindings built from this crate",
+      "The same wire JSON Ruby, Python and TypeScript consume",
+    ],
+    links: [
+      { label: "GitHub", href: "https://github.com/expressir/expressir-rs" },
+      { label: "crates.io", href: "https://crates.io/crates/expressir" },
+    ],
+  },
+  {
+    id: "python",
+    name: "Python",
+    kind: "PyPI · wheels",
+    cube: "#bcd6f0",
+    desc: "The engine over the stable C ABI, with prebuilt wheels and a PyO3 module over the same entry points — parse, check, format, populations, evaluator, interop, schema compare/patch and the incremental session.",
+    install: "pip install expressir",
+    features: [
+      "expressir.parse_schema, attach_remarks, format, check, resolve",
+      "expressir.parse_population, validate_population, type_population, validate_population_semantic, diff_population",
+      "expressir.eval_expression, eval_call, eval_rules_check, eval_population_check",
+      "expressir.json_schema, owl, xsd_xml, uos_xml, uos_parse, interface_dot",
+      "expressir.lsp_symbols, lsp_inventory, lsp_rename_edits, Session, schema_compare, schema_patch",
+    ],
+    links: [
+      { label: "GitHub", href: "https://github.com/expressir/expressir-py" },
+      { label: "PyPI", href: "https://pypi.org/project/expressir/" },
+    ],
+  },
+  {
+    id: "typescript",
+    name: "TypeScript / wasm",
+    kind: "npm · Node ≥22 + browsers",
+    cube: "#5b9cd4",
+    desc: "The expressir-rs core compiled to wasm-bindgen and shipped as @expressir/expressir for Node and the browser — the same engine, the same wire JSON, no native toolchain.",
+    install: "npm install @expressir/expressir",
+    features: [
+      "wireSchema, attachRemarks, format, check, resolve",
+      "parsePopulation, validatePopulation, typePopulation, validatePopulationSemantic, diffPopulation",
+      "evalExpression, evalCall, evalRulesCheck, evalBuiltin",
+      "jsonSchema, owl, xsdXml, uosXml, uosParse, documentParse, interfaceDot",
+      "lspSymbols, lspInventory, lspRenameEdits, schemaCompare, schemaPatch",
+      "IncrementalSession for edit-driven reparses",
+    ],
+    links: [
+      { label: "GitHub", href: "https://github.com/expressir/expressir-ts" },
+      { label: "npm", href: "https://www.npmjs.com/package/@expressir/expressir" },
+    ],
+  },
+  {
+    id: "lsp",
+    name: "Language server",
+    kind: "stdio · LSP 3.17",
+    cube: "#a4d9cc",
+    desc: "expressir-lsp is a stdio JSON-RPC 2.0 language server for EXPRESS schemas: diagnostics, navigation, cross-schema rename, completion, formatting, code actions, symbols, call hierarchy and workspace file events.",
+    install: "gem install expressir\nexpressir-lsp",
+    features: [
+      "Push and pull diagnostics; every note carries its id and ISO 10303-11 clause",
+      "Definition / declaration / typeDefinition / implementation, references, hover, rename",
+      "Signature help, inlay hints, semantic tokens, highlights, folding, selection ranges",
+      "Document, range and on-type formatting; code actions, code lenses, document links",
+      "Call hierarchy over functions and procedures",
+      "Workspace rename and watched-file events; dialect configuration",
+    ],
+    links: [
+      { label: "LSP reference", href: "https://github.com/expressir/expressir/blob/main/docs/_guides/reference/lsp.adoc" },
+      { label: "Use case", href: "/use-cases/developer-tools-and-lsp/" },
+    ],
+  },
+  {
+    id: "c-abi",
+    name: "C ABI",
+    kind: "59 expr_* functions",
+    cube: "#2f75b9",
+    desc: "A stable JSON-in / JSON-out C interface for any native consumer: NULL on failure with a thread-local expr_last_error(), and expr_string_free for every returned string.",
+    install: "cargo add expressir   # crate builds libexpressir (cdylib + rlib)\ncargo build --release   # → target/release/libexpressir.{so,dylib,dll}",
+    features: [
+      "expr_parse_schema, expr_attach_remarks, expr_format, expr_check, expr_resolve",
+      "expr_parse_population, expr_validate_population, expr_type_population, expr_validate_population_semantic",
+      "expr_eval_expression, expr_eval_call, expr_eval_rules_check, expr_eval_population_check, expr_eval_builtin",
+      "expr_json_schema, expr_owl, expr_xsd_xml, expr_uos_xml, expr_uos_parse, expr_document_parse, expr_interface_dot",
+      "expr_session_new / apply_edit / wire / free; compiled-set and batch streams",
+      "expr_last_error, expr_string_free",
+    ],
+    links: [
+      { label: "Source (c_express.rs)", href: "https://github.com/expressir/expressir-rs/blob/main/src/ffi/c_express.rs" },
+      { label: "GitHub", href: "https://github.com/expressir/expressir-rs" },
+    ],
+  },
+  {
+    id: "playground",
+    name: "Browser playground",
+    kind: "wasm · no install",
+    cube: "#66c4ab",
+    desc: "The wasm engine running in your browser: parse, format, check and export an EXPRESS schema (JSON Schema, OWL), scan remarks, or inspect and validate an ISO 10303-21 population.",
+    install: "",
+    features: [
+      "EXPRESS schema mode: parse, format, check, export, remarks",
+      "Population mode: inventory and validation",
+      "Dialect selector for the checker",
+      "No install, no network round trip",
+    ],
+    links: [{ label: "Open the playground", href: "/playground/" }],
+  },
+];
+
+const matrix = [
+  { capability: "Parse, format, check (clause-cited notes)", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Remark attach and scan", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Part 21 parse, validate, type (clause 12)", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Evaluator (expressions, calls, WHERE rules, built-ins)", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "ISO 10303-28 uos emit / parse + XSD", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "JSON Schema 2020-12 and OWL 2 Turtle", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "UML/XMI 2.5.1 and EXPRESS-G SVG", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "SHTOLO longform flatten and expand", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Schema compare and patch", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Coverage and ASCII checks", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "LSP server (stdio)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "LSP navigation rows and rename edits", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Incremental edit session", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Manifests, LER packages, doctor", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+];
+---
+<Base
+  title="SDKs and install — Expressir"
+  description="Every Expressir surface: command line, Ruby gem, Rust crate, Python wheels, TypeScript/wasm npm package, LSP server, C ABI and the browser playground — install snippets, capabilities and links."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>SDKs &amp; install</p>
+      <h1 class="page-title">One engine, every surface</h1>
+      <p class="page-lede">
+        The same Rust core ships as a command line, a Ruby gem, a Rust crate, a Python
+        package, a TypeScript/wasm module, an LSP server and a stable C ABI. Pick the
+        language your stack already speaks — every tier reads and writes the same
+        model-hash wire JSON.
+      </p>
+      <div class="hero-actions">
+        <a href="/guide/getting-started/" class="btn btn-primary">
+          Getting started
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/playground/" class="btn btn-secondary">Try the playground</a>
+        <a href="https://github.com/expressir" class="btn btn-ghost" target="_blank" rel="noopener">
+          <Icon name="github" size={16} />
+          GitHub
+        </a>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="surfaces-title" style="margin-top: 0">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Surfaces</p>
+        <h2 id="surfaces-title" class="section-title">Install and run</h2>
+        <p class="section-desc">
+          Real package names, real entry points. The Ruby gem and CLI carry the widest
+          surface; the Rust, Python and wasm tiers ride the same core.
+        </p>
+      </header>
+
+      <div class="sdk-grid">
+        {surfaces.map((surface) => (
+          <article class="sdk-card" id={surface.id}>
+            <div class="sdk-head">
+              <Cube color={surface.cube} size={22} />
+              <h3>{surface.name}</h3>
+              <span class="sdk-kind">{surface.kind}</span>
+            </div>
+            <p class="sdk-desc">{surface.desc}</p>
+            {surface.install && (
+              <pre class="sdk-install"><code>{surface.install}</code></pre>
+            )}
+            <ul class="sdk-features">
+              {surface.features.map((feature) => (
+                <li>{feature}</li>
+              ))}
+            </ul>
+            <div class="project-links">
+              {surface.links.map((link) => (
+                <a
+                  href={link.href}
+                  class="chip-link"
+                  target={link.href.startsWith("http") ? "_blank" : undefined}
+                  rel={link.href.startsWith("http") ? "noopener" : undefined}
+                >
+                  {link.label}
+                  <Icon name={link.href.startsWith("http") ? "arrow-up-right" : "arrow-right"} size={13} />
+                </a>
+              ))}
+            </div>
+          </article>
+        ))}
+
+        <article class="sdk-card" id="mcp">
+          <div class="sdk-head">
+            <Cube color="#e48d67" size={22} />
+            <h3>MCP server</h3>
+            <span class="sdk-kind">Roadmap</span>
+          </div>
+          <p class="sdk-desc">
+            An MCP server exposing the parse, check, evaluate, export and validate
+            operations as agent tools is on the roadmap and is not shipped yet.
+          </p>
+          <ul class="sdk-features">
+            <li>Agent-callable access to the same deterministic semantics</li>
+            <li>Offline runtimes today: Python, TypeScript/wasm and the CLI</li>
+          </ul>
+          <div class="project-links">
+            <a href="/use-cases/ai-and-mcp-agents/" class="chip-link">
+              AI &amp; MCP use case
+              <Icon name="arrow-right" size={13} />
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="matrix-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Capabilities</p>
+        <h2 id="matrix-title" class="section-title">What each tier exposes</h2>
+        <p class="section-desc">
+          Every surface runs the same engine and the same model-hash wire JSON. Where a
+          command is Ruby-only today, the table says so.
+        </p>
+      </header>
+
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col">CLI</th>
+              <th scope="col">Ruby</th>
+              <th scope="col">Rust</th>
+              <th scope="col">Python</th>
+              <th scope="col">TS / wasm</th>
+              <th scope="col">C ABI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrix.map((row) => (
+              <tr>
+                <th scope="row">{row.capability}</th>
+                <td>{row.cli ? "✓" : "—"}</td>
+                <td>{row.ruby ? "✓" : "—"}</td>
+                <td>{row.rust ? "✓" : "—"}</td>
+                <td>{row.py ? "✓" : "—"}</td>
+                <td>{row.ts ? "✓" : "—"}</td>
+                <td>{row.c ? "✓" : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="qs-note">
+        The C ABI exposes 59 <code>expr_*</code> functions; the wasm module exposes the
+        same operations behind wasm-bindgen and an incremental <code>Session</code>.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="patterns-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Patterns</p>
+        <h2 id="patterns-title" class="section-title">The same six operations everywhere</h2>
+        <p class="section-desc">
+          The portable core is small: parse a schema to the model-hash wire, attach
+          remarks, format, check, parse a population, and validate it.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>Parse and format</h3>
+          <p>
+            Emit the model-hash wire JSON, attach remarks from the source, and write the
+            schema back with every remark where it stood.
+          </p>
+          <ul>
+            <li><a href="/guide/architecture/">Architecture guide</a></li>
+            <li><a href="/guide/getting-started/">Getting started</a></li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Check and evaluate</h3>
+          <p>
+            Static checks with clause citations, dialect awareness, expression type
+            checking, and an evaluator over functions, WHERE rules and populations.
+          </p>
+          <ul>
+            <li><a href="/standards/#iso-10303-11">ISO 10303-11 coverage</a></li>
+            <li><a href="/use-cases/developer-tools-and-lsp/">Developer tools use case</a></li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Populations and interchange</h3>
+          <p>
+            Parse and validate ISO 10303-21 populations, derive XSD and Part 28 XML, and
+            export JSON Schema, OWL, XMI and EXPRESS-G.
+          </p>
+          <ul>
+            <li><a href="/guide/part21/">Part 21 guide</a></li>
+            <li><a href="/standards/#interop">Interop exports</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-label="Next steps">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Docs</p>
+        <h2>Go deeper</h2>
+        <p>
+          The docs hub links the guides by language, the architecture, the Part 21
+          parity gate, and the standards coverage matrix.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="/guide/" class="btn btn-primary">
+          Docs hub
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/standards/" class="btn btn-secondary">Standards</a>
+        <a href="/why/" class="btn btn-ghost">Why Expressir</a>
+      </div>
+    </section>
+  </div>
+</Base>

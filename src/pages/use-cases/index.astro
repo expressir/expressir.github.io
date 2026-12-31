@@ -1,0 +1,117 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import { useCases } from "../../data/use-cases";
+---
+<Base
+  title="Use cases — Expressir"
+  description="Where Expressir fits: deterministic schema and instance validation for AI agents, schema CI and governance, STEP and PLM interchange, digital product passport readiness, BIM and IFC tooling, and developer tools with LSP."
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Use cases</p>
+      <h1 class="page-title">Where Expressir fits</h1>
+      <p class="page-lede">
+        Expressir is the open, independent semantic layer under EXPRESS and STEP tooling:
+        deterministic parsing, clause-cited checking, schema-aware evaluation, and
+        interchange formats — with the same results in every language.
+      </p>
+    </header>
+
+    <section class="section" aria-labelledby="usecases-title" style="margin-top: 0">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Audiences</p>
+        <h2 id="usecases-title" class="section-title">Pick the job you need to do</h2>
+        <p class="section-desc">
+          Six entry points into the same engine. Each page starts with who it is for,
+          the problem it solves, and the commands and APIs that exist today.
+        </p>
+      </header>
+
+      <div class="usecase-grid">
+        {useCases.map((useCase) => (
+          <a
+            href={`/use-cases/${useCase.slug}/`}
+            class="usecase-card"
+            style={`--usecase-accent:${useCase.accent}`}
+          >
+            <span class="usecase-icon"><Icon name={useCase.icon} size={22} /></span>
+            <span class="usecase-title">{useCase.title}</span>
+            <span class="usecase-desc">{useCase.summary}</span>
+            <span class="arrow-link">
+              Read the use case
+              <Icon name="arrow-right" size={14} />
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="shared-title">
+      <header class="section-head">
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Shared foundation</p>
+        <h2 id="shared-title" class="section-title">One engine behind every use case</h2>
+        <p class="section-desc">
+          Whatever the entry point, the same Rust core and the same wire contract do the work.
+        </p>
+      </header>
+
+      <div class="pillar-grid">
+        <div class="pillar">
+          <h3>Clause-cited semantics</h3>
+          <p>
+            The checker, the evaluator and the population validator cite the
+            ISO 10303-11 and ISO 10303-21 clauses they enforce — deterministically,
+            over the model rather than the text.
+          </p>
+          <ul>
+            <li><a href="/standards/#iso-10303-11">ISO 10303-11 coverage</a></li>
+            <li><a href="/standards/#iso-10303-21">ISO 10303-21 coverage</a></li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Every runtime, same answers</h3>
+          <p>
+            Ruby, Rust, Python, TypeScript/wasm and C ride one engine and exchange the
+            same model-hash wire JSON, so a schema parsed in one language is the same
+            data in the next.
+          </p>
+          <ul>
+            <li><a href="/sdk/">SDKs and install</a></li>
+            <li><a href="/guide/architecture/">Architecture</a></li>
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Honest boundaries</h3>
+          <p>
+            Expressir is a semantic engine, not a geometry kernel: it complements
+            OCCT, ODA, CADIQ and buildingSMART validators rather than replacing them.
+          </p>
+          <ul>
+            <li><a href="/why/">Why Expressir</a></li>
+            <li><a href="/standards/#roadmap">Roadmap</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-label="Explore">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Start here</p>
+        <h2>See the commands, then try them</h2>
+        <p>
+          Browse every surface and install snippet, or open the playground and run the
+          wasm engine on a schema in your browser.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a href="/sdk/" class="btn btn-primary">
+          SDKs &amp; install
+          <Icon name="arrow-right" size={16} class="arrow" />
+        </a>
+        <a href="/playground/" class="btn btn-secondary">Playground</a>
+        <a href="/standards/" class="btn btn-ghost">Standards</a>
+      </div>
+    </section>
+  </div>
+</Base>
