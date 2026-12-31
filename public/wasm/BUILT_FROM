@@ -1,2 +1,2 @@
-8afefc1537f60ef61d0970be8eb7665561633f09
-built with: wasm-pack build --release --target web (expressir-rs v2.5.29)
+f4ccc0324ea8bf988dc0056f55de33b618ec839c
+built with: wasm-pack build --release --target web (expressir-rs v2.5.32)
