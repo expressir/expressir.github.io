@@ -81,7 +81,7 @@ grammar drifts from the standard and from the other tools.
   `formatWithOptions(wire, noRemarks, keepUntaggedRemarks)` for the formatter's
   full flag pair — the same pair as Ruby `format_model_hash`.
 - **Distribution artifacts.** expressir-rs v2.5.37 ships `include/expressir.h`
-  with the 59 `expr_*` C ABI functions and the `ExprSession`, `ExprSet` and
+  with the 68 `expr_*` C ABI functions and the `ExprSession`, `ExprSet` and
   `ExprBatch` handles; the `Dockerfile` builds a container with the CLI,
   `libexpressir.so` and the header; `packaging/homebrew/expressir.rb` is a
   Homebrew formula template. Compile against the header with

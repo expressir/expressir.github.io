@@ -60,9 +60,10 @@ const surfaces = [
     features: [
       "expressir::ParsedTree::parse(&source) → to_model_json(\"schema.exp\")",
       "expressir::IncrementalSession::new(&source) / apply_edit",
+      "expressir::sarif::check_sarif / expressir::receipt::{build_receipt, verify_receipt, signature_bytes}",
       "Parsed EXPRESS and ISO 10303-21 grammars ship as compiled PARG artifacts",
       "C ABI, PyO3 and wasm bindings built from this crate",
-      "Distribution: include/expressir.h (59 expr_* functions), Dockerfile, Homebrew formula template, docs/distribution.md",
+      "Distribution: include/expressir.h (68 expr_* functions), Dockerfile, Homebrew formula template, docs/distribution.md",
       "The same wire JSON Ruby, Python and TypeScript consume",
     ],
     links: [
@@ -133,7 +134,7 @@ const surfaces = [
   {
     id: "c-abi",
     name: "C ABI",
-    kind: "59 expr_* functions",
+    kind: "68 expr_* functions",
     cube: "#2f75b9",
     desc: "A stable JSON-in / JSON-out C interface for any native consumer: NULL on failure with a thread-local expr_last_error(), and expr_string_free for every returned string.",
     install: "cargo add expressir   # crate builds libexpressir (cdylib + rlib)\ncargo build --release   # → target/release/libexpressir.{so,dylib,dll}",
@@ -187,25 +188,30 @@ const surfaces = [
 ];
 
 const matrix = [
-  { capability: "Parse, format, check (clause-cited notes)", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "Remark attach and scan", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "Part 21 parse, validate, type (clause 12)", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "Evaluator (expressions, calls, WHERE rules, built-ins)", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "ISO 10303-28 uos emit / parse + XSD", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "JSON Schema 2020-12 and OWL 2 Turtle", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "UML/XMI 2.5.1", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
-  { capability: "EXPRESS-G Annex D DIM 0.2 (entity, schema, pages and remark plan)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
-  { capability: "EXPRESS-G SVG (etassia DIM 0.2 renderer)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
-  { capability: "SHTOLO longform flatten and expand", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "Schema compare and patch", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "Coverage and ASCII checks", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "LSP server (stdio)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
-  { capability: "LSP navigation rows and rename edits", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "Incremental edit session", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "MCP server over stdio (21 agent tools)", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
-  { capability: "SARIF 2.1.0 check output and GitHub Action", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
-  { capability: "Clause-cited validation receipts (sign / verify)", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
-  { capability: "Manifests, LER packages, doctor", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "Parse, format, check (clause-cited notes)", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Remark attach and scan", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "SARIF 2.1.0 check report (schema or node regions)", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Validation receipts: canonical JSON, digest, build, verify", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Ed25519 receipt signing (host crypto over core signing bytes)", kind: "Core + host crypto", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Part 21 parse, validate, type (clause 12)", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Evaluator (expressions, calls, WHERE rules, built-ins)", kind: "Core API", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "ISO 10303-28 uos emit / parse + XSD", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "JSON Schema 2020-12, OWL 2 Turtle, SHACL 1.0 and JSON-LD", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "SHTOLO longform flatten and expand", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Schema compare and patch", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Coverage and ASCII checks", kind: "Core API", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "LSP navigation rows and rename edits", kind: "Core API", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "Incremental edit session", kind: "Core API", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
+  { capability: "UML/XMI 2.5.1", kind: "Ruby codec", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "EXPRESS-G Annex D DIM 0.2 (entity, schema, pages and remark plan)", kind: "Ruby codec", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "EXPRESS-G SVG (etassia DIM 0.2 renderer)", kind: "Ruby codec", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "Workspace-manifest receipt (schema + P21 datasets + mappings)", kind: "Orchestration", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "Manifests, LER packages, doctor", kind: "Orchestration", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "SMRL XML index, changes import, schema slice", kind: "Orchestration", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "Vertical profiles (dpp-espr, ap242, ifc)", kind: "Orchestration", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "GitHub Action with SARIF (composite CI wrapper)", kind: "Orchestration", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
+  { capability: "LSP server (stdio)", kind: "Orchestration", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "MCP server over stdio (21 agent tools)", kind: "Orchestration", cli: true, ruby: false, rust: false, py: false, ts: false, c: false },
 ];
 ---
 <Base
@@ -405,7 +411,7 @@ const matrix = [
           </p>
           <pre class="sdk-install"><code>{"docker build -t expressir .\ndocker run --rm expressir version"}</code></pre>
           <ul class="sdk-features">
-            <li>include/expressir.h: 59 expr_* functions and the ExprSession / ExprSet / ExprBatch handles, generated by cbindgen</li>
+            <li>include/expressir.h: 68 expr_* functions and the ExprSession / ExprSet / ExprBatch handles, generated by cbindgen</li>
             <li>Dockerfile: rust:1-bookworm build → debian:bookworm-slim runtime, non-root uid 10001</li>
             <li>packaging/homebrew/expressir.rb: formula template installing the CLI from the crates.io tarball</li>
             <li>Drift gates: c_abi_header, c_express_abi, cli_binary and the Homebrew formula checks</li>
@@ -467,8 +473,13 @@ const matrix = [
         <p class="eyebrow"><span class="eyebrow-node" aria-hidden="true"></span>Capabilities</p>
         <h2 id="matrix-title" class="section-title">What each tier exposes</h2>
         <p class="section-desc">
-          Every surface runs the same engine and the same model-hash wire JSON. Where a
-          command is Ruby-only today, the table says so.
+          Every surface runs the same engine and the same model-hash wire JSON. Each row
+          is marked <strong>Core API</strong> (a JSON-in/JSON-out engine primitive
+          available on every core-bound tier), <strong>Core + host crypto</strong>
+          (core signing bytes and attachment, with Ed25519 performed by the host crypto
+          library), <strong>Ruby codec</strong> (a pure-Ruby model/interop codec today)
+          or <strong>Orchestration</strong> (filesystem, manifest, archive or CI wiring
+          that composes the core primitives and stays in the CLI/Ruby tier).
         </p>
       </header>
 
@@ -477,6 +488,7 @@ const matrix = [
           <thead>
             <tr>
               <th scope="col">Capability</th>
+              <th scope="col">Kind</th>
               <th scope="col">CLI</th>
               <th scope="col">Ruby</th>
               <th scope="col">Rust</th>
@@ -489,6 +501,7 @@ const matrix = [
             {matrix.map((row) => (
               <tr>
                 <th scope="row">{row.capability}</th>
+                <td>{row.kind}</td>
                 <td>{row.cli ? "✓" : "—"}</td>
                 <td>{row.ruby ? "✓" : "—"}</td>
                 <td>{row.rust ? "✓" : "—"}</td>
@@ -501,10 +514,21 @@ const matrix = [
         </table>
       </div>
       <p class="qs-note">
-        The C ABI exposes 59 <code>expr_*</code> functions; the wasm module exposes the
-        same operations behind wasm-bindgen and an incremental <code>Session</code>.
-        The MCP server, SARIF output, GitHub Action and validation receipts ride the
-        Ruby gem's CLI.
+        The C ABI exposes 68 <code>expr_*</code> functions (48 string operations plus the
+        <code>ExprSession</code>, <code>ExprSet</code> and <code>ExprBatch</code> handles
+        and infrastructure symbols); the wasm module exposes the same 47 engine
+        operations behind wasm-bindgen and an incremental <code>Session</code>. SARIF
+        2.1.0 serialization and validation receipts (canonical JSON, digest, build,
+        verify, signing bytes) are core APIs implemented once in the Rust engine and
+        shared byte-for-byte with the Ruby reference. The core adds no crypto
+        dependency: Ed25519 signing or verification is performed by the host crypto
+        library over the core's canonical signing bytes (Ruby OpenSSL in the CLI; Node
+        <code>crypto</code>/WebCrypto; Python <code>cryptography</code>). The MCP
+        server, GitHub Action, <code>doctor</code>, LER packages, manifests, the SMRL
+        XML index, changes import, schema slice, vertical profiles and the
+        workspace-manifest receipt are CLI/Ruby orchestration over the core primitives.
+        See the <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/compat/sdk-capability-matrix.adoc">SDK capability matrix</a>
+        and the <a href="https://github.com/expressir/expressir-rs/blob/main/docs/distribution.md">distribution guide</a>.
       </p>
     </section>
 
