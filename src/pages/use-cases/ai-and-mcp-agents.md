@@ -34,7 +34,7 @@ Expressir is the deterministic semantic layer under the agent: a Rust core that
 parses, checks, evaluates and validates EXPRESS (ISO 10303-11) and STEP
 (ISO 10303-21/28), available locally in Python, TypeScript/wasm, Ruby and Rust.
 
-- **A shipped MCP server.** `expressir mcp` (expressir 2.5.50) starts a Model
+- **A shipped MCP server.** `expressir mcp` (expressir 2.5.54) starts a Model
   Context Protocol server over stdio with 21 deterministic, schema-grounded
   tools — `parse_schema`, `check`, `format`, `validate_population`,
   `validate_population_semantic`, `type_population`, `xref`, `compare`, `patch`,
@@ -144,14 +144,14 @@ extension when it is available and fall back to the Ruby engine otherwise.
 </div>
 
 Hosted validation — a managed endpoint — is the only item still on the
-roadmap. The MCP server ships in expressir 2.5.50 and everything in the
+roadmap. The MCP server ships in expressir 2.5.54 and everything in the
 section above runs today through the CLI, the libraries, the MCP server, the
 browser playground and the [browser validator](/validate/), which runs the same
 wasm engine client-side.
 
 ## Proof and receipts
 
-- **21** MCP tools over stdio (expressir 2.5.50), backed by the same engine and
+- **21** MCP tools over stdio (expressir 2.5.54), backed by the same engine and
   wire JSON as the CLI and the bindings.
 - **0.26 s** incremental edit + wire against **~3.6 s** for a full 136-file SRL
   parse/normalize/extract pipeline (2026-12-31 receipt).
