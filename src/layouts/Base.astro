@@ -9,12 +9,21 @@ interface Props {
   type?: string;
   /** Error pages carry no canonical and stay out of the index. */
   noindex?: boolean;
+  /** Additional schema.org nodes (article, breadcrumb) as their own JSON-LD blocks. */
+  jsonLd?: Record<string, unknown>[];
+  /** Article publication time (ISO 8601 with timezone) for article:published_time. */
+  publishedTime?: string;
+  /** Article modification time (ISO 8601 with timezone) for article:modified_time. */
+  modifiedTime?: string;
 }
 const {
   title,
   description = "Expressir — the open, independent semantic engine for EXPRESS (ISO 10303-11) and STEP (ISO 10303-21/28). Parse, check, evaluate and validate schemas and populations, and export JSON Schema, OWL, XSD, Part 28 XML, XMI and EXPRESS-G — from one Rust core shipped for Ruby, Rust, Python, TypeScript/wasm and C.",
   type = "website",
   noindex = false,
+  jsonLd = [],
+  publishedTime,
+  modifiedTime,
 } = Astro.props;
 // Keep the trailing slash: the site serves directory URLs (`/about/`), and the
 // slash-less form 301s to it — a canonical must be the final URL.
@@ -27,6 +36,9 @@ const structuredData = JSON.stringify({
   url: "https://www.expressir.org",
   description: "Expressir — the open, independent semantic engine for EXPRESS (ISO 10303-11) and STEP (ISO 10303-21/28), from one Rust core shipped for Ruby, Rust, Python, TypeScript/wasm and C.",
 });
+const extraStructuredData = (Array.isArray(jsonLd) ? jsonLd : [jsonLd])
+  .filter((node) => node && typeof node === "object")
+  .map((node) => JSON.stringify(node));
 ---
 <!doctype html>
 <html lang="en">
@@ -50,7 +62,10 @@ const structuredData = JSON.stringify({
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImageURL} />
   <meta name="twitter:image:alt" content="Expressir — One EXPRESS engine, every language." />
+  {type === "article" && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+  {type === "article" && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
   <script type="application/ld+json" set:html={structuredData} />
+  {extraStructuredData.map((json) => <script type="application/ld+json" set:html={json} />)}
   <link rel="alternate" type="application/newsml+xml" href="/news-data/newsml.xml" title="Expressir NewsML-G2 feed" />
   <link rel="alternate" type="application/rss+xml" title="Expressir" href={new URL("/rss.xml", Astro.site ?? "https://www.expressir.org").href} />
   <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />

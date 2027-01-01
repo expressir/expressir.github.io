@@ -4,24 +4,48 @@ import BlogByline from "../components/BlogByline.astro";
 import CodeCopy from "../components/CodeCopy.astro";
 import Icon from "../components/Icon.astro";
 import lastUpdated from "../data/last-updated.json";
+import {
+  blogPostingJsonLd,
+  breadcrumbJsonLd,
+  isoDateTime,
+  SITE_ORIGIN,
+} from "../lib/structured-data";
 
 interface Props {
   frontmatter: {
     title?: string;
     description?: string;
     authors?: string[];
-    date?: string;
+    date?: string | Date;
   };
 }
 const { frontmatter } = Astro.props;
 
 const route = (Astro.url.pathname.replace(/\/+$/, "") || "/").replace(/\/$/, "");
 const updated = lastUpdated[route];
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
+const title = frontmatter.title ?? "Expressir";
+const datePublished = isoDateTime(frontmatter.date);
+const dateModified = isoDateTime(updated) ?? datePublished;
+const jsonLd = [
+  blogPostingJsonLd({
+    title,
+    description: frontmatter.description,
+    date: frontmatter.date,
+    updated,
+    authors: frontmatter.authors,
+    url: canonicalURL,
+  }),
+  breadcrumbJsonLd(title, canonicalURL),
+].filter((node): node is Record<string, unknown> => Boolean(node));
 ---
 <Base
   title={frontmatter.title ? `${frontmatter.title} — Expressir` : "Expressir"}
   description={frontmatter.description}
   type="article"
+  jsonLd={jsonLd}
+  publishedTime={datePublished}
+  modifiedTime={dateModified}
 >
   <div class="article-wrap post-shell">
     <header class="post-head">
