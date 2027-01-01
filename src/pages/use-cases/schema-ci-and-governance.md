@@ -102,7 +102,7 @@ steps:
     with:
       ruby-version: '3.3'
 
-  - uses: expressir/expressir@v2.5.54
+  - uses: expressir/expressir@v2.5.55
     with:
       paths: schemas/**/*.exp
       dialect: '2004'

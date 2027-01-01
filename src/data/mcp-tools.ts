@@ -1,4 +1,4 @@
-// The 21 tools exposed by `expressir mcp` (expressir 2.5.54), grouped by
+// The 21 tools exposed by `expressir mcp` (expressir 2.5.55), grouped by
 // domain for the /mcp/ page. Names and purposes follow the shipped MCP guide
 // (docs/_guides/cli/mcp-server.adoc) and the tool registry in the gem.
 
