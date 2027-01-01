@@ -16,7 +16,7 @@ const surfaces = [
       "format | clean | fix | expand | flatten | cleanup-parens",
       "compare | patch | compare-arm-mim | changes",
       "xsd | p28 xsd | p28 emit | p28 parse",
-      "export-json-schema | export-owl | export-uml-xmi | export-expressg-svg",
+      "export-json-schema | export-owl | export-uml-xmi | export-expressg | export-expressg-svg",
       "population validate | population diff | receipt | verify-receipt | coverage | doctor | manifest | package",
       "mcp — stdio MCP server with 21 agent tools",
     ],
@@ -40,6 +40,7 @@ const surfaces = [
       "Expressir::Express::Parser.from_file / from_files",
       "Expressir::Express::Checker, PrettyFormatter, Formatter",
       "Expressir::Eval, Expressir::P21, Expressir::P28, Expressir::Interop",
+      "Expressir::Interop::Expressg: Annex D DIM 0.2 entity/schema/page emitters, inter-schema references and SVG through etassia",
       "expressir-lsp ships in the gem",
       "expressir mcp: 21-tool stdio MCP server; SARIF check output; signed validation receipts",
       "Fallback lanes: precompiled Ruby artifact and parsanol DSL grammar",
@@ -192,7 +193,9 @@ const matrix = [
   { capability: "Evaluator (expressions, calls, WHERE rules, built-ins)", cli: false, ruby: true, rust: true, py: true, ts: true, c: true },
   { capability: "ISO 10303-28 uos emit / parse + XSD", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
   { capability: "JSON Schema 2020-12 and OWL 2 Turtle", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
-  { capability: "UML/XMI 2.5.1 and EXPRESS-G SVG", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "UML/XMI 2.5.1", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "EXPRESS-G Annex D DIM 0.2 (entity, schema, pages and remark plan)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
+  { capability: "EXPRESS-G SVG (etassia DIM 0.2 renderer)", cli: true, ruby: true, rust: false, py: false, ts: false, c: false },
   { capability: "SHTOLO longform flatten and expand", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
   { capability: "Schema compare and patch", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
   { capability: "Coverage and ASCII checks", cli: true, ruby: true, rust: true, py: true, ts: true, c: true },
@@ -207,7 +210,7 @@ const matrix = [
 ---
 <Base
   title="SDKs and install — Expressir"
-  description="Every Expressir surface: command line, Ruby gem, Rust crate, Python wheels, TypeScript/wasm npm package, LSP server, stdio MCP server, C ABI, GitHub Action with SARIF, validation receipts, container and Homebrew distribution, and the browser playground — install snippets, capabilities and links."
+  description="Every Expressir surface: command line, Ruby gem, Rust crate, Python wheels, TypeScript/wasm npm package, LSP server, stdio MCP server, EXPRESS-G Annex D export and SVG rendering, C ABI, GitHub Action with SARIF, validation receipts, container and Homebrew distribution, and the browser playground — install snippets, capabilities and links."
 >
   <div class="wrap">
     <header class="page-head">
@@ -219,7 +222,9 @@ const matrix = [
         stable C ABI — plus a composite GitHub Action with SARIF 2.1.0 output,
         deterministic validation receipts, a container image and a Homebrew formula.
         Pick the language your stack already speaks — every tier reads and writes the
-        same model-hash wire JSON.
+        same model-hash wire JSON. EXPRESS-G Annex D diagrams (DIM 0.2 entity, schema and
+        page documents, plus etassia-rendered SVG) are available from the CLI, the Ruby
+        interop API and the MCP server.
       </p>
       <div class="hero-actions">
         <a href="/guide/getting-started/" class="btn btn-primary">
@@ -287,9 +292,9 @@ const matrix = [
             <code>expressir mcp</code> starts a Model Context Protocol server over stdio
             and exposes 21 deterministic, schema-grounded tools to agent hosts, IDEs and
             chat tools: parse, clause-cited check, format, population validation,
-            evaluation, interop exports, compare/patch, P28, remarks, incremental edit
-            sessions and the LSP document engines. Newline-delimited JSON-RPC 2.0 on
-            stdin/stdout; no network access.
+            evaluation, interop exports (including EXPRESS-G DIM 0.2 and SVG), compare/patch,
+            P28, remarks, incremental edit sessions and the LSP document engines.
+            Newline-delimited JSON-RPC 2.0 on stdin/stdout; no network access.
           </p>
           <pre class="sdk-install"><code>{"gem install expressir\nexpressir mcp"}</code></pre>
           <ul class="sdk-features">
@@ -416,6 +421,44 @@ const matrix = [
             </a>
           </div>
         </article>
+        <article class="sdk-card" id="express-g">
+          <div class="sdk-head">
+            <Cube color="#a4d9cc" size={22} />
+            <h3>EXPRESS-G diagrams</h3>
+            <span class="sdk-kind">Annex D · DIM 0.2 · etassia SVG</span>
+          </div>
+          <p class="sdk-desc">
+            ISO 10303-11 Annex D EXPRESS-G export in DIM 0.2: entity-level diagrams
+            (entities, constructed and simple types, subtype constraints, inter-schema
+            references, roles, cardinalities, <code>(DER)</code>/<code>(INV)</code>/<code>(RT)</code> markers),
+            schema-level diagrams with <code>USE FROM</code> and <code>REFERENCE FROM</code>
+            interfaces and renames, and page documents from a schema's
+            <code>__expressg</code> remark blocks with <code>.svgmap</code> hotspots and
+            cross-page connectors. SVG is laid out and drawn by etassia's DIM 0.2 renderer.
+          </p>
+          <pre class="sdk-install"><code>{"expressir export-expressg schema.exp --format svg -o schema.svg\nexpressir export-expressg schema.exp --all-pages --output-dir pages\nexpressir export-expressg-svg schema.exp -o schema.svg"}</code></pre>
+          <ul class="sdk-features">
+            <li>Entity- and schema-level DIM 0.2 documents plus page plans (<code>--page</code>, <code>--all-pages</code>, <code>--remark-plan</code>, <code>--manifest</code>)</li>
+            <li>MCP <code>interop</code> formats <code>expressg_dim</code> (DIM 0.2 document) and <code>expressg</code> (etassia-rendered SVG)</li>
+            <li>Orthogonal left-to-right layout, single ONEOF/AND branch markers, collision-free label placement, inter-schema frames and page-reference pills</li>
+            <li><code>Expressir::Interop::Expressg</code> emits documents programmatically; <code>Expressg::Renderer</code> finds etassia via <code>EXPRESSIR_ETASSIA_BIN</code>, gem/native wrapper or PATH with typed errors</li>
+            <li>No etassia dependency in the gem: DIM documents always emit; SVG requires an etassia engine carrying DIM 0.2 support</li>
+          </ul>
+          <div class="project-links">
+            <a href="/blog/2027-01-01-expressir-2-5-54-release-notes/" class="chip-link">
+              Release notes
+              <Icon name="arrow-right" size={13} />
+            </a>
+            <a href="https://github.com/expressir/expressir/blob/main/docs/_guides/interop/express-g-svg.adoc" class="chip-link" target="_blank" rel="noopener">
+              EXPRESS-G guide
+              <Icon name="arrow-up-right" size={13} />
+            </a>
+            <a href="/standards/#interop" class="chip-link">
+              Interop coverage
+              <Icon name="arrow-right" size={13} />
+            </a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -502,7 +545,7 @@ const matrix = [
           <h3>Populations and interchange</h3>
           <p>
             Parse and validate ISO 10303-21 populations, derive XSD and Part 28 XML, and
-            export JSON Schema, OWL, XMI and EXPRESS-G.
+            export JSON Schema, OWL, SHACL, JSON-LD, UML/XMI and EXPRESS-G (DIM 0.2 and SVG).
           </p>
           <ul>
             <li><a href="/guide/part21/">Part 21 guide</a></li>

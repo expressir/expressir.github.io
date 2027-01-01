@@ -438,6 +438,23 @@ describe("Information architecture: shipped feature copy", () => {
     assert.match(standards, /expressir mcp/);
   });
 
+  it("documents EXPRESS-G Annex D support on the SDK page", () => {
+    const sdk = read("src/pages/sdk.astro");
+    assert.match(sdk, /id="express-g"/);
+    assert.match(sdk, /EXPRESS-G diagrams/);
+    assert.match(sdk, /Annex D · DIM 0\.2 · etassia SVG/);
+    assert.match(sdk, /export-expressg schema\.exp --format svg/);
+    assert.match(sdk, /export-expressg schema\.exp --all-pages/);
+    assert.match(sdk, /export-expressg-svg schema\.exp/);
+    assert.match(sdk, /expressg_dim/);
+    assert.match(sdk, /EXPRESS-G Annex D DIM 0\.2 \(entity, schema, pages and remark plan\)/);
+    assert.match(sdk, /EXPRESS-G SVG \(etassia DIM 0\.2 renderer\)/);
+    assert.match(sdk, /Expressir::Interop::Expressg/);
+    assert.match(sdk, /EXPRESSIR_ETASSIA_BIN/);
+    assert.match(sdk, /\/blog\/2027-01-01-expressir-2-5-54-release-notes\//);
+    assert.match(sdk, /docs\/_guides\/interop\/express-g-svg\.adoc/);
+  });
+
   it("leaves no MCP roadmap items or stale 'not shipped' claims on the site", () => {
     for (const useCase of useCases) {
       const source = read(`src/pages/use-cases/${useCase.slug}.md`);
