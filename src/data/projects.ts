@@ -17,7 +17,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: 'expressir-rs',
-    version: 'v2.5.37',
+    version: 'v2.5.38',
     description: 'Rust core for Expressir: the EXPRESS (ISO 10303-11) and ISO 10303-21 engine — parse, attach remarks, format, check, populations — with compiled PARG grammars and an incremental session API.',
     github: 'https://github.com/expressir/expressir-rs',
     docs: 'https://github.com/expressir/expressir-rs#readme',
@@ -28,7 +28,7 @@ export const projects: Project[] = [
   },
   {
     name: 'expressir',
-    version: '2.5.54',
+    version: '2.5.55',
     description: 'The Ruby gem on the native engine: 12 prebuilt platform gems for Ruby 3.2–4.1, the formatter, remark preservation, checks, dialect awareness, LSP, Part 21, compiled schema sets, a stdio MCP server, SARIF output and validation receipts.',
     github: 'https://github.com/expressir/expressir',
     docs: 'https://github.com/expressir/expressir#readme',

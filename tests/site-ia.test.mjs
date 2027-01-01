@@ -231,6 +231,17 @@ describe("Information architecture: new routes and pages", () => {
     assert.match(source, /expressir\/expressir@v2\.5\.54/);
   });
 
+  it("ships the 2.5.55 release notes post", () => {
+    const route = "/blog/2027-01-01-expressir-2-5-55-release-notes/";
+    assert.ok(routes.has(route), `missing release notes page for ${route}`);
+    const source = read("src/pages/blog/2027-01-01-expressir-2-5-55-release-notes.md");
+    assert.match(source, /^layout: \.\.\/\.\.\/layouts\/BlogPost\.astro$/m);
+    assert.match(source, /^title: "Expressir 2\.5\.55 release notes"$/m);
+    assert.match(source, /^date: 2027-01-01$/m);
+    assert.match(source, /expressir-rs v2\.5\.38/);
+    assert.match(source, /expressir\/expressir@v2\.5\.55/);
+  });
+
   it("gives every use-case page its frontmatter and a way forward", () => {
     for (const useCase of useCases) {
       const source = read(`src/pages/use-cases/${useCase.slug}.md`);
@@ -388,8 +399,8 @@ describe("Information architecture: 2027 New Year post", () => {
 describe("Information architecture: shipped feature copy", () => {
   it("lists the current release versions for every premier project", () => {
     const versions = Object.fromEntries(projects.map((project) => [project.name, project.version]));
-    assert.equal(versions["expressir"], "2.5.54");
-    assert.equal(versions["expressir-rs"], "v2.5.37");
+    assert.equal(versions["expressir"], "2.5.55");
+    assert.equal(versions["expressir-rs"], "v2.5.38");
     assert.equal(versions["expressir-ts"], "2.5.24");
     assert.equal(versions["expressir-py"], "2.5.26");
   });
@@ -416,7 +427,7 @@ describe("Information architecture: shipped feature copy", () => {
     const sdk = read("src/pages/sdk.astro");
     assert.match(sdk, /id="ci"/);
     assert.match(sdk, /expressir validate check --format sarif/);
-    assert.match(sdk, /expressir\/expressir@v2\.5\.54/);
+    assert.match(sdk, /expressir\/expressir@v2\.5\.55/);
     assert.match(sdk, /id="receipts"/);
     assert.match(sdk, /expressir receipt --no-timestamp/);
     assert.match(sdk, /expressir verify-receipt --verify-signature/);
@@ -427,7 +438,7 @@ describe("Information architecture: shipped feature copy", () => {
 
     const ci = read("src/pages/use-cases/schema-ci-and-governance.md");
     assert.match(ci, /--format sarif/);
-    assert.match(ci, /uses: expressir\/expressir@v2\.5\.54/);
+    assert.match(ci, /uses: expressir\/expressir@v2\.5\.55/);
     assert.match(ci, /expressir receipt --no-timestamp/);
     assert.match(ci, /verify-receipt --verify-signature/);
 
@@ -451,7 +462,7 @@ describe("Information architecture: shipped feature copy", () => {
     assert.match(sdk, /EXPRESS-G SVG \(etassia DIM 0\.2 renderer\)/);
     assert.match(sdk, /Expressir::Interop::Expressg/);
     assert.match(sdk, /EXPRESSIR_ETASSIA_BIN/);
-    assert.match(sdk, /\/blog\/2027-01-01-expressir-2-5-54-release-notes\//);
+    assert.match(sdk, /\/blog\/2027-01-01-expressir-2-5-55-release-notes\//);
     assert.match(sdk, /docs\/_guides\/interop\/express-g-svg\.adoc/);
   });
 

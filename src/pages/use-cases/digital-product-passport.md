@@ -95,7 +95,7 @@ expressir p28 emit product_data.exp battery.p21 -o battery.uos.xml
   </div>
 </div>
 
-The MCP server ships in expressir 2.5.54 (`expressir mcp`) and validation
+The MCP server ships in expressir 2.5.55 (`expressir mcp`) and validation
 receipts sign and verify today; the DPP / ESPR profile and hosted validation
 remain roadmap items. Expressir makes no regulatory compliance or certification
 claims for any product data set.
