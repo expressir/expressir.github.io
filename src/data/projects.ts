@@ -28,7 +28,7 @@ export const projects: Project[] = [
   },
   {
     name: 'expressir',
-    version: '2.5.57',
+    version: '2.5.58',
     description: 'The Ruby gem on the native engine: 12 prebuilt platform gems for Ruby 3.2–4.1, the formatter, remark preservation, checks, dialect awareness, LSP, Part 21, compiled schema sets, a stdio MCP server, SARIF output and validation receipts.',
     github: 'https://github.com/expressir/expressir',
     docs: 'https://github.com/expressir/expressir#readme',
