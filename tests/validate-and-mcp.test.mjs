@@ -638,6 +638,6 @@ describe("navigation, discoverability and action pins", () => {
         versions.add(match[1]);
       }
     }
-    assert.deepEqual([...versions], ["v2.5.56"]);
+    assert.deepEqual([...versions], ["v2.5.57"]);
   });
 });
