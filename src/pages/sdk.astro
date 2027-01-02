@@ -337,7 +337,7 @@ const matrix = [
             <code>action.yml</code> installs the gem, runs the check, writes the report,
             appends a job summary and emits workflow annotations.
           </p>
-          <pre class="sdk-install"><code>{"- uses: expressir/expressir@v2.5.56\n  with:\n    paths: schemas/**/*.exp\n    dialect: '2004'\n    format: sarif\n    output: expressir.sarif"}</code></pre>
+          <pre class="sdk-install"><code>{"- uses: expressir/expressir@v2.5.57\n  with:\n    paths: schemas/**/*.exp\n    dialect: '2004'\n    format: sarif\n    output: expressir.sarif"}</code></pre>
           <ul class="sdk-features">
             <li>validate check --format text | json | sarif --output PATH; exits 1 on error findings</li>
             <li>Action inputs: paths, dialect, format, output, version (gem), fail-on-error</li>
@@ -400,10 +400,10 @@ const matrix = [
           <div class="sdk-head">
             <Cube color="#66c4ab" size={22} />
             <h3>Containers &amp; Homebrew</h3>
-            <span class="sdk-kind">Rust distribution · v2.5.38</span>
+            <span class="sdk-kind">Rust distribution · v2.5.39</span>
           </div>
           <p class="sdk-desc">
-            The expressir-rs v2.5.38 crate ships the artifacts for native and
+            The expressir-rs v2.5.39 crate ships the artifacts for native and
             containerized use: the stable C header <code>include/expressir.h</code>,
             a multi-stage <code>Dockerfile</code> carrying the CLI, <code>libexpressir.so</code>
             and the header, and a Homebrew formula template — with the artifact table
@@ -451,7 +451,7 @@ const matrix = [
             <li>No etassia dependency in the gem: DIM documents always emit; SVG requires an etassia engine carrying DIM 0.2 support</li>
           </ul>
           <div class="project-links">
-            <a href="/blog/2027-01-02-expressir-2-5-56-release-notes/" class="chip-link">
+            <a href="/blog/2027-01-02-expressir-2-5-57-release-notes/" class="chip-link">
               Release notes
               <Icon name="arrow-right" size={13} />
             </a>

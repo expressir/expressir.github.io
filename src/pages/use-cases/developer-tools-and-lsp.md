@@ -80,7 +80,7 @@ grammar drifts from the standard and from the other tools.
   `Session` as `IncrementalSession`, and adds
   `formatWithOptions(wire, noRemarks, keepUntaggedRemarks)` for the formatter's
   full flag pair — the same pair as Ruby `format_model_hash`.
-- **Distribution artifacts.** expressir-rs v2.5.38 ships `include/expressir.h`
+- **Distribution artifacts.** expressir-rs v2.5.39 ships `include/expressir.h`
   with the 68 `expr_*` C ABI functions and the `ExprSession`, `ExprSet` and
   `ExprBatch` handles; the `Dockerfile` builds a container with the CLI,
   `libexpressir.so` and the header; `packaging/homebrew/expressir.rb` is a
